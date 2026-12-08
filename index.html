@@ -1,452 +1,906 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Data Structures Lab · Step-by-step visualizer</title>
-<meta name="claude:search" content="Interactive data structures lab with step-by-step animations and highlighted C++ code. Covers arrays and pointers, linked lists, stacks, queues, sorting, merge sort, BST, AVL rotations, BFS, DFS, hashing and heaps. Light green course-lab look.">
-<style>
-:root{--bg:#f6f5ef;--card:#fffefa;--ink:#182b26;--mut:#52645c;--rule:#d7ddd3;--g:#145b4a;--cmp:#f3d98b;--swp:#f0b79a;--ok:#bfe0c4;--new:#b9d6f2;--code:#16372e;--ci:#edf4e8;--hot:#2f5141;--ck:#c7dfa6;--cc:#a9bdb0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a17;--card:#17241f;--ink:#e6efe8;--mut:#9db3a8;--rule:#2b3d36;--g:#6fcfb0;--cmp:#6b5a1f;--swp:#7a4430;--ok:#2d5a3a;--new:#2b4a6a;--code:#0c1f1a}}
-:root[data-theme=dark]{--bg:#101a17;--card:#17241f;--ink:#e6efe8;--mut:#9db3a8;--rule:#2b3d36;--g:#6fcfb0;--cmp:#6b5a1f;--swp:#7a4430;--ok:#2d5a3a;--new:#2b4a6a;--code:#0c1f1a}
-*{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans","Segoe UI",Arial,sans-serif}
-.sh{width:min(1180px,calc(100% - 32px));margin:0 auto}
-h1{font:500 clamp(32px,5vw,54px)/1.1 "DM Serif Text",Georgia,serif;letter-spacing:-.03em;margin:22px 0 4px}h1 i{color:var(--g)}
-.sub{color:var(--mut);margin:0 0 16px}
-button,select{font:inherit;color:inherit;border:1px solid var(--rule);background:var(--card);border-radius:8px;min-height:38px;padding:6px 12px;cursor:pointer}
-button:hover:enabled,select:hover{border-color:var(--g)}button:disabled{opacity:.4;cursor:default}
-button:focus-visible,select:focus-visible{outline:3px solid #c87932;outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chips button{font-size:14px;font-weight:600;padding:5px 12px;min-height:34px}
-.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--bg)}
-.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:600;font-size:14px}
-.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding-bottom:40px}
-@media(max-width:860px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;min-width:0}
-#stage{padding:18px 14px;min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-start;background-image:radial-gradient(var(--rule) .8px,transparent .8px);background-size:16px 16px}
-.row{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px;max-width:100%}
-.c{display:grid;justify-items:center;gap:2px}.c small{font-size:11px;color:var(--mut)}.c small b{color:var(--g)}
-.cell{min-width:46px;height:42px;padding:0 10px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:7px;font:600 15px "IBM Plex Mono",Consolas,monospace;background:var(--f,var(--card));white-space:nowrap}
-.ar{align-self:center;color:var(--mut);font-size:14px;margin:0 2px;padding-bottom:14px}
-.hs .row{align-items:center;margin:2px 0}.idx{font:600 13px monospace;width:22px;color:var(--mut)}.hs .ar{padding:0}
-.lb{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}.mut{color:var(--mut)}
-.cmp{--f:var(--cmp)}.swp{--f:var(--swp)}.ok{--f:var(--ok)}.new{--f:var(--new)}
-svg{height:auto;max-width:100%}svg line{stroke:var(--mut);stroke-width:1.6}svg text{fill:var(--ink);font:600 14px "IBM Plex Mono",monospace}svg .bf{font-size:11px;fill:var(--g)}
-.nd{fill:var(--f,var(--card));stroke:var(--ink);stroke-width:2}.sc{max-width:100%;overflow:auto}
-.nar{padding:14px 18px;border-top:1px solid var(--rule);min-height:112px}
-.nar small{font:600 12px monospace;color:var(--g)}.nar h2{font:500 24px/1.2 "DM Serif Text",Georgia,serif;margin:4px 0}.nar p{margin:0;color:var(--mut);font-size:15px}
-.pl{padding:10px 14px 14px;border-top:1px solid var(--rule)}
-.pl input{width:100%;accent-color:var(--g)}.pr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px}
-.pg{display:flex;gap:6px}.pri{background:var(--g);color:var(--bg);border-color:var(--g);min-width:84px;font-weight:700}
-#code{background:var(--code);color:var(--ci);font:12.5px/1.65 "IBM Plex Mono",Consolas,monospace;padding:8px 0;max-height:430px;overflow:auto;position:relative}
-.ln{display:grid;grid-template-columns:34px 1fr;border-left:3px solid transparent;white-space:pre;padding-right:8px}.ln i{text-align:right;padding-right:8px;color:var(--cc);font-style:normal;font-size:11px}
-.ln.hot{background:var(--hot);border-left-color:#e6bd74}.k{color:var(--ck)}.cm{color:var(--cc);font-style:italic}
-.cxh{padding:10px 16px;border-top:1px solid var(--rule);font-size:14px}.cxh b{color:var(--g)}
-</style></head><body>
-<div class="sh">
-<h1>Data structures <i>lab</i></h1>
-<p class="sub">Pick a lab, step through it, and watch the matching C++ line light up.</p>
-<nav class="chips" id="chips" aria-label="Lab topics"></nav>
-<div class="pick"><label for="vsel">Experiment</label><select id="vsel"></select></div>
-<div class="grid">
-<section class="card">
-<div id="stage" aria-live="polite"></div>
-<div class="nar"><small id="cnt"></small><h2 id="title"></h2><p id="detail"></p></div>
-<div class="pl"><input id="sl" type="range" min="1" value="1" aria-label="Step">
-<div class="pr"><div class="pg"><button id="rs" aria-label="Restart">↺</button><button id="pv">◀ Back</button><button id="pp" class="pri">▶ Play</button><button id="nx">Next ▶</button></div>
-<label>Speed <select id="sp"><option value="1600">Slow</option><option value="1000" selected>Normal</option><option value="450">Fast</option></select></label></div></div>
-</section>
-<section class="card"><div id="code"></div><div class="cxh"><b>Complexity:</b> <span id="cx"></span></div></section>
-</div></div>
-<script>
-const $=id=>document.getElementById(id),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-let F=[],step=0,tm=null,ti=0,vi=0;
-const fr=(t,d,l,...v)=>F.push({t,d,l,h:v.join('')}),lb=s=>`<p class=lb>${s}</p>`;
-const rg=(a,b,c)=>{const o={};for(let i=a;i<=b;i++)o[i]=c;return o};
-const cells=(a,h={},p={})=>{if(!a.length)a=['∅'];return`<div class=row>${a.map((x,i)=>`<div class=c><div class="cell ${h[i]||''}">${x===null?'&nbsp;':x}</div><small>${p[i]?'<b>'+p[i]+'</b>':i}</small></div>`).join('')}</div>`};
-const chain=(a,h={},f='s',p={})=>`<div class=row>${f=='d'?'<span class=ar>NULL ⇄</span>':''}${a.map((x,i)=>`<div class=c><div class="cell ${h[i]||''}">${x}</div><small>${p[i]?'<b>'+p[i]+'</b>':'&nbsp;'}</small></div>${i<a.length-1?`<span class=ar>${f=='d'?'⇄':'→'}</span>`:''}`).join('')}<span class=ar>${!a.length?'head = NULL':f=='c'?'→ back to head':'→ NULL'}</span></div>`;
-const H=n=>n?1+Math.max(H(n.l),H(n.r)):0,bf=n=>H(n.l)-H(n.r);
-function tree(r,h={},avl){if(!r)return'<p class=mut>(empty tree)</p>';let x=0,md=0;const ns=[];
-(function w(n,d){if(!n)return;w(n.l,d+1);n.x=x++;n.y=d;md=Math.max(md,d);ns.push(n);w(n.r,d+1)})(r,0);
-const X=n=>n.x*46+30,Y=n=>n.y*60+26;let s='';
-ns.forEach(n=>[n.l,n.r].forEach(c=>{if(c)s+=`<line x1=${X(n)} y1=${Y(n)} x2=${X(c)} y2=${Y(c)} />`}));
-ns.forEach(n=>{s+=`<circle class="nd ${h[n.v]||''}" cx=${X(n)} cy=${Y(n)} r=19 /><text x=${X(n)} y=${Y(n)+5} text-anchor=middle>${n.v}</text>`;if(avl)s+=`<text class=bf x=${X(n)+21} y=${Y(n)-14}>${bf(n)>0?'+':''}${bf(n)}</text>`});
-const W=x*46+16;return`<div class=sc><svg viewBox="0 0 ${W} ${md*60+54}" width="${Math.max(W,160)}">${s}</svg></div>`}
-const GN=[['A',300,28],['B',150,108],['C',450,108],['D',70,196],['E',230,196],['F',380,196],['G',520,196]],GE=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[4,5]];
-const adj=GN.map((_,i)=>GE.flatMap(([a,b])=>a==i?[b]:b==i?[a]:[]).sort((x,y)=>x-y)),nm=i=>GN[i][0];
-const graph=(h={})=>`<svg viewBox="0 0 590 230" width="560">${GE.map(([a,b])=>`<line x1=${GN[a][1]} y1=${GN[a][2]} x2=${GN[b][1]} y2=${GN[b][2]} />`).join('')}${GN.map(([n,x,y],i)=>`<circle class="nd ${h[i]||''}" cx=${x} cy=${y} r=20 /><text x=${x} y=${y+5} text-anchor=middle>${n}</text>`).join('')}</svg>`;
-const hashv=(b,h={})=>`<div class=hs>${b.map((c,i)=>`<div class=row><span class=idx>${i}</span><span class=ar>→</span>${c.length?c.map((x,j)=>`<div class="cell ${h[i+':'+j]||h['b'+i]||''}">${x}</div>`).join('<span class=ar>→</span>'):'<span class=mut>NULL</span>'}</div>`).join('')}</div>`;
-/* ---- tree engine ---- */
-function rot(T,z,p,d){const y=d=='R'?z.l:z.r;if(d=='R'){z.l=y.r;y.r=z}else{z.r=y.l;y.l=z}if(!p)T.r=y;else if(p.l===z)p.l=y;else p.r=y;return y}
-function fix(T,path,show,ln){for(let i=path.length-1;i>=0;i--){const n=path[i],p=path[i-1],b=bf(n),bad=Math.abs(b)>1;
-show&&fr('Check '+n.v,'Balance factor = height(left) − height(right) = '+b+(bad?' → unbalanced!':' → fine.'),ln.chk,tree(T.r,{[n.v]:bad?'swp':'cmp'},1));
-if(!bad)continue;const L=b>1,c=L?n.l:n.r,cb=bf(c),dbl=L?cb<0:cb>0,nm=L?(dbl?'LR':'LL'):(dbl?'RL':'RR');
-if(dbl){rot(T,c,n,L?'L':'R');show&&fr('Rotate the child first','Rotate '+c.v+(L?' left':' right')+' to straighten the zig-zag.',ln[nm],tree(T.r,{[n.v]:'swp'},1))}
-const y=rot(T,n,p,L?'R':'L');show&&fr(nm+' rotation','Rotate '+n.v+(L?' right':' left')+'; '+y.v+' becomes the subtree root and heights are restored.',ln[nm],tree(T.r,{[y.v]:'new'},1))}}
-function ins(T,k,avl,show,ln){const path=[];let n=T.r;
-while(n){if(k===n.v)return;path.push(n);show&&fr('Compare '+k+' with '+n.v,k<n.v?k+' < '+n.v+': go left.':k+' > '+n.v+': go right.',k<n.v?ln.l:ln.r,tree(T.r,{[n.v]:'cmp'},avl));n=k<n.v?n.l:n.r}
-const x={v:k},p=path[path.length-1];if(!p)T.r=x;else if(k<p.v)p.l=x;else p.r=x;
-show&&fr('Insert '+k,'Empty spot found: attach the new node here.',ln.n,tree(T.r,{[k]:'new'},avl));if(avl)fix(T,path,show,ln)}
-function del(T,k,avl,show,ln){const path=[];let n=T.r;
-while(n&&n.v!==k){path.push(n);show&&fr('Compare '+k+' with '+n.v,k<n.v?'Smaller: go left.':'Larger: go right.',k<n.v?ln.l:ln.r,tree(T.r,{[n.v]:'cmp'},avl));n=k<n.v?n.l:n.r}
-if(!n){show&&fr(k+' not found','Reached NULL.',ln.l,tree(T.r,{},avl));return}
-show&&fr('Found '+k,'The node has '+(n.l&&n.r?'two children.':n.l||n.r?'one child.':'no children (a leaf).'),ln.f,tree(T.r,{[k]:'swp'},avl));let t=n;
-if(n.l&&n.r){path.push(n);let s=n.r;while(s.l){path.push(s);s=s.l}
-show&&fr('Find successor','Smallest key in the right subtree is '+s.v+' (the in-order successor).',ln.su,tree(T.r,{[k]:'swp',[s.v]:'new'},avl));
-n.v=s.v;show&&fr('Copy key','Overwrite the node with '+s.v+', then delete the original '+s.v+' below.',ln.cp,tree(T.r,{[s.v]:'new'},avl));t=s}
-const par=path[path.length-1],c=t.l||t.r;if(!par)T.r=c;else if(par.l===t)par.l=c;else par.r=c;
-show&&fr('Unlink node','The parent now points to '+(c?c.v:'NULL')+'.',t===n?ln.one:ln.rm,tree(T.r,{},avl));if(avl)fix(T,path,show,ln)}
-const build=(ks,avl)=>{const T={r:null};ks.forEach(k=>ins(T,k,avl,0));return T};
-const LB={l:2,r:3,n:1,f:4,one:5,su:9,cp:10,rm:11},LI={l:0,r:0,n:0,chk:2,LL:3,RR:4,LR:5,RL:6},LD={l:0,r:0,f:0,one:0,su:0,cp:0,rm:0,chk:1,LL:2,LR:3,RR:4,RL:5};
-const KB=[50,30,70,20,40,60,80],V=(n,c,g)=>({n,c:c.trim().split('\n'),g});
-const insG=(ks,avl,ln)=>()=>{const T={r:null};fr('Empty tree','Keys go in one at a time: smaller left, larger right.'+(avl?' Balance factors show beside each node.':''),0,tree(null));ks.forEach(k=>ins(T,k,avl,1,ln));fr('Done','Inserted '+ks.join(', ')+'.',0,tree(T.r,{},avl))};
-const srch=(T,k)=>{let n=T.r;const v={};while(n){fr('Compare '+k+' with '+n.v,k==n.v?'Equal: found!':k<n.v?k+' < '+n.v+': search the left subtree.':k+' > '+n.v+': search the right subtree.',k==n.v?1:k<n.v?2:3,tree(T.r,{...v,[n.v]:k==n.v?'new':'cmp'}));if(k==n.v)return;v[n.v]='ok';n=k<n.v?n.l:n.r}fr(k+' not found','Reached NULL: the key is not in the tree.',1,tree(T.r,v))};
-const tcode=k=>{const o=k=='pre'?'VLR':k=='in'?'LVR':'LRV',f=k+'order';return`void ${f}(Node* r) {\n  if (!r) return;\n${[...o].map(c=>c=='V'?'  visit(r);':`  ${f}(r->${c=='L'?'left':'right'});`).join('\n')}\n}`};
-const trav=k=>()=>{const T=build(KB,0),o=k=='pre'?'VLR':k=='in'?'LVR':'LRV',out=[],vis={};
-(function w(n){if(!n)return;fr('Call '+k+'order('+n.v+')','Arrived at '+n.v+'.',0,tree(T.r,{...vis,[n.v]:'cmp'}),lb('Output'),cells(out));
-for(const c of o){if(c=='V'){vis[n.v]='ok';out.push(n.v);fr('Visit '+n.v,'Record '+n.v+' in the output.',2+o.indexOf('V'),tree(T.r,{...vis,[n.v]:'new'}),lb('Output'),cells(out))}else w(c=='L'?n.l:n.r)}})(T.r);
-fr('Done','Output: '+out.join(', ')+'.',0,tree(T.r,vis),lb('Output'),cells(out))};
-/* ---- linked lists ---- */
-const LLC={s:`struct Node { int data; Node* next; };
-void insertHead(int x) {
-  Node* n = new Node{x, head};
-  head = n;
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BST &amp; AVL trees · Data structures lab</title>
+<style>:root{--paper:#f6f5ef;--card:#fffefa;--ink:#182b26;--muted:#52645c;--rule:#d7ddd3;--green:#145b4a;--dark:#143d33;--orange:#aa5b20;--serif:"DM Serif Text","Iowan Old Style",Georgia,serif;--sans:"DM Sans", "Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 var(--sans)}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=range],summary{cursor:pointer}
+button,select,input[type=text]{border:1px solid #c9d2c8;border-radius:7px;background:var(--card);min-height:38px}
+button{padding:7px 13px;font-weight:600}
+button:hover:enabled,select:hover,summary:hover{border-color:#81978b;color:var(--green)}
+button:disabled{opacity:.37;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #c87932;outline-offset:3px}
+select{max-width:100%;padding:6px 30px 6px 10px}
+a{color:var(--green)}
+h1,h2,h3,p,figure{margin:0}
+.shell{width:min(1168px,calc(100% - 72px));margin:0 auto}
+.topbar{background:var(--dark);color:#fffdf2}
+.topbar-inner{height:50px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;letter-spacing:.01em}
+.brand svg{color:#e7c88e}
+.top-link{color:#f5f5e6;text-decoration:none;font-size:13px;font-weight:600}
+.top-link span{margin-left:5px;color:#d3bd85}
+.hero{padding:27px 0 20px}
+h1{font:500 clamp(42px,5vw,64px)/1.07 var(--serif);letter-spacing:-.05em}
+h1 span{color:var(--green);font-style:italic}
+.hero p{margin-top:8px;font-size:16px;color:var(--muted)}
+.tabs{display:flex;gap:9px;border-bottom:1px solid #bccbc0}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:9px 15px 10px;color:var(--muted);font-size:15px}
+.tabs button:first-child{padding-left:10px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--green);color:var(--green)}
+.example-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:16px 0 14px}
+.example-picker{display:flex;align-items:center;gap:12px;min-width:0;font-size:14px;font-weight:650}
+.example-picker select{font-weight:550;min-width:min(340px,100%);font-size:14px}
+.custom-toggle,.function-link{border:0;background:transparent;color:var(--green);font-size:14px;font-weight:650}
+.custom-toggle span{font-size:17px;margin-right:4px}
+#custom{padding:15px 19px;margin:-2px 0 15px;border:1px solid var(--rule);border-radius:9px;background:#eef1e9}
+.form-grid{display:grid;grid-template-columns:2.2fr 1fr 1fr auto;gap:14px;align-items:end}
+.form-grid label,.reader-toolbar label{display:grid;gap:5px;font-size:13px;font-weight:650}
+.form-grid input,.form-grid select{width:100%;padding:6px 10px}
+.hint{color:var(--muted);font-size:13px;margin-top:9px}
+#form-error{color:#953d1d;font-weight:600;font-size:14px;margin-top:6px}
+.columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.diagram-card,.step-card,.reader{border:1px solid var(--rule);border-radius:13px;background:var(--card);min-width:0;overflow:hidden}
+.diagram-card{display:flex;flex-direction:column}
+figcaption,.step-top,.code-bar,.reader-toolbar,.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+figcaption{padding:16px 20px 4px}
+figcaption h2{font-family:var(--serif);font-size:25px;font-weight:500;letter-spacing:-.025em}
+.legend,.legend>span{display:inline-flex;align-items:center}
+.legend{gap:13px;font-size:12px;color:var(--muted)}
+.legend>span{gap:5px}
+.dot{display:inline-block;height:11px;width:11px;border-radius:50%}
+.dot.active{background:var(--green);box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--green);transform:scale(.77)}
+.dot.related{background:#fff3da;border:2px dashed #a5662f}
+.seed-bar{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;padding:1px 20px 11px;color:var(--muted);font-size:12px}
+.seed-bar b{font:500 13px/1.5 var(--mono);color:#263e31}
+.scene-scroll{border-top:1px solid #e3e7dd;border-bottom:1px solid #e3e7dd;overflow:auto;max-height:458px;background-color:#f5f7ef;background-image:radial-gradient(#d4dfcf .8px,transparent .8px);background-size:16px 16px;scrollbar-color:#b2c6b6 transparent}
+#tree-svg{display:block;overflow:visible}
+.height-legend{padding:6px 17px 0;color:var(--muted);font-size:12px;text-align:right}
+.height-legend b{color:#304e40}
+.height-legend span{padding:0 3px;color:#9aa89b}
+.state-tray{padding:12px 19px;display:grid;gap:6px;flex:1;align-content:center}
+.state-line{display:flex;align-items:center;gap:10px;min-height:25px;flex-wrap:wrap}
+.state-label{display:inline-flex;align-items:baseline;gap:5px;font-size:13px;font-weight:650;color:var(--muted)}
+.state-label small{font-weight:450;font-size:11px}
+.tokens{display:inline-flex;flex-wrap:wrap;gap:5px;font:500 13px/1.3 var(--mono)}
+.tokens b{font:inherit;color:var(--dark);background:#e9efe4;border:1px solid #d7e2d2;border-radius:5px;padding:2px 6px}
+.tokens .blank{background:none;border:0;color:#738177;padding-left:0}
+.player{padding:0 18px 15px;border-top:1px solid var(--rule);background:#fbfbf5}
+.scrub{display:flex;padding:9px 0 5px}
+.scrub input{width:100%;height:12px;margin:0;accent-color:var(--green)}
+.player-row,.play-group,.speed{display:flex;align-items:center}
+.player-row{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.play-group{gap:6px}
+.player-row button,.speed select{font-size:13px;min-height:35px}
+.icon-button{width:35px;padding:3px}
+#restart{font-size:21px;line-height:1}
+#prev{font-size:11px}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover:enabled{background:#104537;color:white;border-color:var(--dark)}
+.play{min-width:83px}
+.play span:first-child{font-size:11px;margin-right:6px}
+.next span,.function-link span{margin-left:4px}
+.speed{gap:6px;color:var(--muted);font-size:12px}
+.speed select{padding:3px 4px;color:var(--ink);min-height:33px}
+.step-card{display:flex;flex-direction:column}
+.narration{padding:20px 22px 19px;min-height:162px}
+.step-top{margin-bottom:13px;color:var(--green);font:650 12px/1.4 var(--mono)}
+.stage{border:1px solid #d7e1d2;color:#345641;background:#eef3e9;font:600 11px/1.3 var(--sans);border-radius:100px;padding:4px 9px}
+.narration h2{font:500 clamp(23px,2.65vw,32px)/1.15 var(--serif);letter-spacing:-.035em}
+.narration p{color:#3e5149;font-size:15px;line-height:1.54;margin-top:9px}
+.code-panel{margin:0 13px;background:#16372e;color:#edf4e8;border-radius:9px;overflow:hidden;flex:0 0 auto}
+.code-bar{background:#1d4237;border-bottom:1px solid #38574a;padding:10px 12px;font:550 12px/1.35 var(--mono);color:#cfded2}
+.code-bar>span:first-child{color:#dbd3a9}
+.snippet{font:12px/1.65 var(--mono);padding:8px 0;overflow:auto}
+.source-line{display:grid;grid-template-columns:32px minmax(0,1fr);padding:2px 8px 2px 0;border-left:3px solid transparent;white-space:pre}
+.source-line .number{display:block;text-align:right;padding-right:8px;color:#afc3b7;user-select:none;font-size:11px}
+.snippet .source-line code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.source-line.hot{background:#2f5141;border-left-color:#e6bd74}
+.source-line.hot .number{color:#f0dbaa}
+.tok-key{color:#c7dfa6}.tok-lit{color:#f0d59d}.tok-comment{color:#b7c8bb;font-style:italic}.tok-str{color:#e9c69d}
+.function-link{align-self:flex-start;margin:6px 10px 7px;padding:5px 10px}
+.guide{margin-top:33px;border-top:1px solid #bdcbbf;padding:20px 0 45px;scroll-margin-top:15px}
+.section-heading{justify-content:flex-start;margin-bottom:13px;flex-wrap:wrap;gap:11px 16px}
+.section-heading h2{font:500 33px/1.15 var(--serif);letter-spacing:-.04em}
+.section-heading span{font-size:13px;color:var(--muted);border-left:1px solid #b9c7bd;padding-left:13px}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.guide h3{font:600 18px/1.3 var(--sans);margin:0 0 8px}
+.guide-grid p,.guide-grid li{font-size:14px;line-height:1.57;color:#3d5046}
+.guide-grid p+p,.guide-grid p+table,.guide-grid p+ol{margin-top:8px}
+.guide-grid ol{margin:6px 0 0;padding-left:22px}
+.guide-grid li{padding-left:2px;margin-bottom:5px}
+.guide-grid li::marker{font-weight:650;color:var(--green)}
+.guide-grid b{color:#293e31}
+.guide-grid code,.compile code{font-family:var(--mono);font-size:.91em}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:left;margin:5px 0;font-size:13px}
+th,td{padding:7px 7px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:#405649;font-size:12px;background:#ebefe5}
+td:first-child,th:first-child{padding-left:7px}
+.example-note{margin-top:12px!important;background:#edf1e7;border-left:3px solid #829a74;padding:9px 12px}
+.reader{margin-top:20px}
+.reader summary{padding:13px 17px;color:var(--green);font-weight:650}
+.reader-content{padding:0 16px 16px}
+.reader-toolbar{align-items:end;flex-wrap:wrap}
+.reader-toolbar label{min-width:min(100%,205px)}
+.reader-toolbar button{font-size:13px}
+#read-note,.compile{font-size:14px;color:var(--muted);line-height:1.55;margin:12px 0}
+.source-scroll{max-height:465px;overflow:auto;background:#19392e;color:#f4f5ee;border-radius:8px}
+#source-code{min-width:max-content;padding:10px 0}
+#source-code .source-line{font:13px/1.5 var(--mono);padding-right:16px;grid-template-columns:43px 1fr}
+#source-code code{font:inherit}
+.compile{margin-bottom:0}
+.compile b{color:var(--ink);margin-right:4px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:870px){
+ .shell{width:calc(100% - 36px)}.columns{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+ .narration{padding:16px}.form-grid{grid-template-columns:1.5fr 1fr}.guide-grid{gap:18px}
+ .speed span{display:none}.player-row{gap:5px}.play-group{gap:4px}
 }
-void insertTail(int x) {
-  Node* n = new Node{x, nullptr};
-  if (!head) { head = n; return; }
-  Node* t = head;
-  while (t->next) t = t->next;
-  t->next = n;
+@media(max-width:670px){
+ .shell{width:calc(100% - 28px)}.topbar-inner{height:45px}.hero{padding:21px 0 14px}.hero p{font-size:14px}
+ .tabs{gap:0;justify-content:space-between}.tabs button,.tabs button:first-child{font-size:14px;padding:9px 6px}
+ .example-row{flex-wrap:wrap;gap:6px;margin:12px 0}.example-picker{flex:1;gap:7px}.example-picker select{min-width:0;max-width:100%;width:100%}
+ .columns,.guide-grid{grid-template-columns:1fr}.narration{min-height:0}
+ .legend{gap:10px}.guide-grid{gap:20px}.guide{margin-top:22px;padding-top:15px}
+ figcaption{padding:10px 13px 3px}figcaption h2{font-size:22px}.seed-bar{padding:0 13px 8px}
+ .state-tray{padding:8px 12px}.player{padding:0 11px 10px}.guide .section-heading h2{font-size:29px}
 }
-void remove(int x) {
-  Node *c = head, *p = nullptr;
-  while (c && c->data != x) { p = c; c = c->next; }
-  if (!c) return;
-  if (p) p->next = c->next; else head = c->next;
-  delete c;
-}`,d:`struct Node { int data; Node *prev, *next; };
-void insertHead(int x) {
-  Node* n = new Node{x, nullptr, head};
-  if (head) head->prev = n; head = n;
+@media(max-width:440px){
+ .example-row{display:grid;grid-template-columns:1fr auto;column-gap:5px}
+ .example-picker{display:grid;gap:1px}.example-picker>span{font-size:12px}
+ .example-picker select{font-size:13px;padding-right:13px}.custom-toggle{font-size:12px;padding:5px;align-self:end}
+ .custom-toggle span{display:none}.form-grid{grid-template-columns:1fr}.form-grid input{font-size:16px}
+ .tabs button,.tabs button:first-child{font-size:13px}.speed select{max-width:68px}.step-top{margin-bottom:8px}
+ .guide-grid table{font-size:12px}th,td{padding:5px 4px}
 }
-void insertTail(int x) {
-  Node* n = new Node{x, tail, nullptr};
-  if (!tail) { head = tail = n; return; }
-  // no walk needed: tail is known
-  tail->next = n;
-  tail = n;
-}
-void remove(int x) {
-  Node* c = find(x);        // O(n) search
-  if (!c) return;
-  // prev and next are both known
-  c->prev->next = c->next; c->next->prev = c->prev;
-  delete c;
-}`,c:`struct Node { int data; Node* next; };   // tail->next == head
-void insertHead(int x) {
-  Node* n = new Node{x, head};
-  head = n; tail->next = head;
-}
-void insertTail(int x) {
-  Node* n = new Node{x, head};
-  if (!head) { head = tail = n; n->next = n; return; }
-  // no walk needed: tail is known
-  tail->next = n;
-  tail = n;                  // still points back to head
-}
-void remove(int x) {
-  // walk one lap, stop when back at head
-  Node *c = head, *p = tail;
-  if (!c) return;
-  p->next = c->next; if (c == tail) tail = p;
-  delete c;
-}`};
-const ll=f=>()=>{let a=[];const C=(h,p)=>chain(a,h,f,p);
-const head=x=>{a=[x,...a];fr('insertHead('+x+')','A new node is created and its next pointer takes the old head'+(f=='d'?'; the old head’s prev points back to it':'')+'.',2,C({0:'new'},{0:'new'}));fr('head = new node','head now points to '+x+'.',3,C({0:'new'},{0:'head'}))};
-const tail=x=>{if(f=='s')for(let i=0;i<a.length;i++)fr('Walk to the tail','t is at '+a[i]+(i<a.length-1?'; it has a next node, keep going.':'; its next is NULL, so this is the tail.'),9,C({[i]:'cmp'},{[i]:'t'}));
-a=[...a,x];const n=a.length-1;fr('Link new node',f=='s'?'t->next = new node.':'tail->next = new node'+(f=='d'?' and new->prev = tail.':'; its next points back to head.'),f=='s'?10:9,C({[n]:'new'},{[n]:'new'}));
-if(f!='s')fr('tail = new node','The tail pointer moves: no traversal, so this is O(1).',10,C({[n]:'new'},{[n]:'tail'}))};
-const rem=x=>{const i=a.indexOf(x);for(let j=0;j<=i;j++)fr('Search for '+x,j<i?a[j]+' is not '+x+', move on.':'Found '+x+'.',14,C({[j]:j<i?'cmp':'swp'},{[j]:'c'}));
-fr('Unlink node','The neighbours are linked around '+x+'.',16,C({[i]:'swp'},{[i]:'remove'}));a.splice(i,1);fr('delete node','Memory is freed; the list is shorter.',17,C({},{}))};
-head(20);tail(30);head(10);tail(40);rem(20)};
-/* ---- stack / queue ---- */
-const stk=(a,top)=>0;
-const stackArr=()=>{const s=Array(6).fill(null);let t=-1;const S=h=>cells(s,h,t>=0?{[t]:'top'}:{})+lb('top = '+t);
-const push=x=>{t++;s[t]=x;fr('push('+x+')','Increment top to '+t+', then store '+x+'.',3,S({[t]:'new'}))};
-const pop=()=>{if(t<0){fr('pop() on empty','top == −1: underflow, nothing to return.',5,S({}));return}const v=s[t];fr('pop()','Return s[top] = '+v+', then decrement top.',6,S({[t]:'swp'}));s[t]=null;t--;fr('After pop','top = '+t+'; the old slot is simply free.',6,S({}))};
-[7,3,9].forEach(push);pop();push(4);pop();pop();pop();pop()};
-const stackList=()=>{let a=[];const C=h=>chain(a,h,'s',a.length?{0:'top'}:{});
-const push=x=>{a.unshift(x);fr('push('+x+')','New node links to the old top; head moves to it.',1,C({0:'new'}))};
-const pop=()=>{if(!a.length){fr('pop() on empty','head is NULL: underflow.',4,C({}));return}fr('pop()','Read head->data = '+a[0]+'.',5,C({0:'swp'}));a.shift();fr('head = head->next','The old top node is deleted.',6,C({}))};
-[7,3,9].forEach(push);pop();push(4);pop();pop();pop();pop()};
-const queueArr=()=>{const N=5,q=Array(N).fill(null);let f=0,r=0,c=0;
-const Q=h=>{const p={};p[f]='front';p[r]=(p[r]?p[r]+' / ':'')+'rear';return cells(q,h,p)+lb('front = '+f+', rear = '+r+', count = '+c)};
-const enq=x=>{if(c==N){fr('enqueue('+x+')','Queue is full (count = 5): overflow.',2,Q({}));return}q[r]=x;fr('enqueue('+x+')','Store '+x+' at q['+r+'].',3,Q({[r]:'new'}));r=(r+1)%N;c++;fr('Advance rear','rear = (rear + 1) % N = '+r+(r==0?': wrapped around to the start!':'.'),3,Q({[(r+N-1)%N]:'new'}))};
-const deq=()=>{if(!c){fr('dequeue()','Queue is empty: underflow.',6,Q({}));return}fr('dequeue()','Return q['+f+'] = '+q[f]+'.',7,Q({[f]:'swp'}));q[f]=null;f=(f+1)%N;c--;fr('Advance front','front = (front + 1) % N = '+f+'.',7,Q({}))};
-enq(4);enq(8);enq(1);deq();enq(6);enq(9);enq(2);enq(7);deq()};
-const queueList=()=>{let a=[];const C=h=>chain(a,h,'s',a.length?{0:'front',[a.length-1]:a.length==1?'front/rear':'rear'}:{});
-const enq=x=>{a.push(x);fr('enqueue('+x+')','New node is linked after rear; rear moves to it.',3,C({[a.length-1]:'new'}))};
-const deq=()=>{fr('dequeue()','Read front->data = '+a[0]+'.',7,C({0:'swp'}));a.shift();fr('front = front->next','The old front node is deleted.',8,C({}))};
-enq(4);enq(8);enq(1);deq();enq(6);deq();deq();deq()};
-/* ---- sorting ---- */
-const bubble=()=>{const a=[5,2,8,1,4],n=a.length,d={};fr('Start','Compare neighbours; the largest value bubbles to the right.',0,cells(a));
-for(let i=0;i<n-1;i++){for(let j=0;j<n-i-1;j++){fr('Compare','Is a['+j+'] = '+a[j]+' greater than a['+(j+1)+'] = '+a[j+1]+'?',3,cells(a,{...d,[j]:'cmp',[j+1]:'cmp'}));
-if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];fr('Swap','Yes, so swap them.',4,cells(a,{...d,[j]:'swp',[j+1]:'swp'}))}}
-d[n-i-1]='ok';fr('Pass '+(i+1)+' done','a['+(n-i-1)+'] is now in its final place.',1,cells(a,d))}d[0]='ok';fr('Sorted','One element left: it is already in place.',5,cells(a,d))};
-const selection=()=>{const a=[64,25,12,22,11],n=a.length,d={};
-for(let i=0;i<n-1;i++){let m=i;fr('Start pass '+(i+1),'Assume a['+i+'] = '+a[i]+' is the minimum.',1,cells(a,{...d,[i]:'swp'}));
-for(let j=i+1;j<n;j++){fr('Compare','Is a['+j+'] = '+a[j]+' smaller than the minimum a['+m+'] = '+a[m]+'?',3,cells(a,{...d,[m]:'swp',[j]:'cmp'}));if(a[j]<a[m])m=j}
-[a[i],a[m]]=[a[m],a[i]];d[i]='ok';fr('Swap into place','Minimum goes to index '+i+'.',4,cells(a,d))}d[n-1]='ok';fr('Sorted','The last element is automatically in place.',5,cells(a,d))};
-const insertion=()=>{const a=[12,11,13,5,6];fr('Start','The left part is treated as already sorted.',0,cells(a,{0:'ok'}));
-for(let i=1;i<a.length;i++){const k=a[i];let j=i-1;fr('Pick key','key = '+k+'; compare it with the sorted part on its left.',1,cells(a,{...rg(0,i-1,'ok'),[i]:'cmp'}));
-while(j>=0&&a[j]>k){a[j+1]=a[j];fr('Shift right',a[j]+' > '+k+', so shift it one place right.',3,cells(a,{[j+1]:'swp'}));j--}
-a[j+1]=k;fr('Insert key','Drop '+k+' into index '+(j+1)+'. Prefix is sorted again.',4,cells(a,{...rg(0,i,'ok'),[j+1]:'new'}))}fr('Sorted','Every element has been inserted into place.',0,cells(a,rg(0,4,'ok')))};
-const merge=()=>{const a=[38,27,43,3,9,82,10];fr('Start','Divide and conquer: split in halves, sort each, then merge.',0,cells(a));
-(function ms(l,r){if(l>=r)return;const m=(l+r)>>1;fr('Split ['+l+'..'+r+']','Midpoint m = '+m+'.',2,cells(a,rg(l,r,'cmp')));ms(l,m);ms(m+1,r);
-const t=a.slice(l,r+1);let i=0,j=m+1-l,k=l;const put=(x,ln)=>{a[k]=x;fr('Merge','Place '+x+' at index '+k+'.',ln,cells(a,{...rg(l,r,'cmp'),[k]:'swp'}));k++};
-while(i<=m-l&&j<=r-l)put(t[i]<=t[j]?t[i++]:t[j++],10);while(i<=m-l)put(t[i++],11);while(j<=r-l)put(t[j++],11);
-fr('Merged ['+l+'..'+r+']','This range is now sorted.',5,cells(a,rg(l,r,'ok')))})(0,a.length-1);fr('Sorted','Merging always costs O(n) per level, with log n levels.',6,cells(a,rg(0,6,'ok')))};
-/* ---- graphs, hash, heap ---- */
-const bfs=()=>{const vis={0:'swp'},q=[0],ord=[];const S=(h,l,t,d)=>fr(t,d,l,graph(h),lb('Queue (front → back)'),cells(q.map(nm)),lb('Visit order'),cells(ord.map(nm)));
-S({...vis},1,'Start at A','Mark A as discovered and enqueue it.');
-while(q.length){const u=q.shift();S({...vis,[u]:'cmp'},3,'Dequeue '+nm(u),'Take the front node and visit it.');ord.push(u);vis[u]='ok';
-for(const v of adj[u])if(!vis[v]){vis[v]='swp';q.push(v);S({...vis,[u]:'cmp'},6,'Discover '+nm(v),nm(v)+' is a new neighbour of '+nm(u)+': mark it and enqueue.')}}
-S({...vis},0,'Done','Nodes are visited level by level: '+ord.map(nm).join(' → ')+'.')};
-const dfs=()=>{const vis={},st=[],ord=[];const S=(h,l,t,d)=>fr(t,d,l,graph(h),lb('Call stack (bottom → top)'),cells(st.map(nm)),lb('Visit order'),cells(ord.map(nm)));
-(function d(u){st.push(u);vis[u]='ok';ord.push(u);S({...vis,[u]:'cmp'},1,'Visit '+nm(u),'Mark '+nm(u)+' visited, then go deeper into its first unvisited neighbour.');
-for(const v of adj[u])if(!vis[v]){S({...vis,[u]:'cmp'},3,'Go to '+nm(v),nm(v)+' is unvisited: recurse.');d(v)}
-st.pop();S({...vis,...(st.length?{[st[st.length-1]]:'cmp'}:{})},3,'Backtrack from '+nm(u),'All neighbours of '+nm(u)+' are visited; return to the caller.')})(0);};
-const hchain=()=>{const b=Array.from({length:7},()=>[]);fr('Empty table','Table size M = 7; each bucket holds a linked chain.',0,hashv(b));
-[15,22,9,16,5,12,30].forEach(k=>{const i=k%7;fr('Hash '+k,k+' mod 7 = '+i+(b[i].length?'. Bucket '+i+' already holds '+b[i].join(', ')+': a collision.':'. The bucket is empty.'),2,hashv(b,{['b'+i]:'cmp'}));b[i].push(k);fr('Insert '+k,'Append '+k+' to the chain in bucket '+i+'.',3,hashv(b,{['b'+i]:'cmp',[i+':'+(b[i].length-1)]:'new'}))});
-fr('Load factor','7 keys / 7 buckets: α = 1.0, so the average chain length is about 1.',0,hashv(b))};
-const hprobe=()=>{const t=Array(7).fill(null);fr('Empty table','Open addressing: on a collision, try the next slot (linear probing).',0,cells(t));
-[15,22,9,16,5,12].forEach(k=>{let i=k%7;fr('Hash '+k,k+' mod 7 = '+i+'.',2,cells(t,{[i]:'cmp'}));while(t[i]!==null){fr('Probe','Slot '+i+' holds '+t[i]+'; try slot '+((i+1)%7)+'.',4,cells(t,{[i]:'swp'}));i=(i+1)%7}t[i]=k;fr('Place '+k,'Slot '+i+' is free: store '+k+'.',5,cells(t,{[i]:'new'}))})};
-const tr=(a,i)=>i<a.length?{v:a[i],l:tr(a,2*i+1),r:tr(a,2*i+2)}:null;
-const hp=(a,hv={})=>{const m={};a.forEach((x,i)=>{if(hv[x])m[i]=hv[x]});return tree(tr(a,0),hv)+cells(a,m)};
-const mkHeap=ks=>{const a=[];ks.forEach(k=>{a.push(k);let i=a.length-1;while(i>0&&a[(i-1)>>1]>a[i]){const p=(i-1)>>1;[a[p],a[i]]=[a[i],a[p]];i=p}});return a};
-const HK=[40,25,30,10,35,5];
-const hins=()=>{const a=[];fr('Empty heap','Min-heap: every parent ≤ its children. Children of index i sit at 2i+1 and 2i+2.',0,hp(a));
-HK.forEach(k=>{a.push(k);let i=a.length-1;fr('Insert '+k,'Place it at the end (index '+i+') so the tree stays complete.',1,hp(a,{[k]:'new'}));
-while(i>0&&a[(i-1)>>1]>a[i]){const p=(i-1)>>1;fr('Compare with parent',a[p]+' > '+a[i]+': parent is larger, so swap.',2,hp(a,{[a[p]]:'cmp',[a[i]]:'swp'}));[a[p],a[i]]=[a[i],a[p]];fr('Swap','Sift up: '+a[p]+' moved up to index '+p+'.',3,hp(a,{[a[p]]:'new'}));i=p}
-fr('Heap order holds',i?a[(i-1)>>1]+' ≤ '+a[i]+', stop.':a[0]+' reached the root.',2,hp(a,{[a[i]]:'ok'}))})};
-const hext=()=>{const a=mkHeap(HK);fr('Heap built','Array: ['+a.join(', ')+']. The minimum is the root.',0,hp(a));
-for(let rep=0;rep<2;rep++){const m=a[0];fr('Extract '+m,'Take the root: it is the minimum.',8,hp(a,{[m]:'new'}));const last=a.pop();
-if(a.length){a[0]=last;fr('Move last to root',last+' replaces the root and the size shrinks by one.',8,hp(a,{[last]:'cmp'}))}
-let i=0;while(true){const l=2*i+1,r=l+1;let s=i;if(l<a.length&&a[l]<a[s])s=l;if(r<a.length&&a[r]<a[s])s=r;
-if(s==i){fr('Settled',a.length?a[i]+' is ≤ its children: heap order restored.':'The heap is empty.',14,hp(a,{[a[i]]:'ok'}));break}
-fr('Compare with children',a[i]+' is larger than child '+a[s]+': swap with the smaller child.',12,hp(a,{[a[i]]:'cmp',[a[s]]:'swp'}));[a[i],a[s]]=[a[s],a[i]];fr('Swap','Sift down: '+a[i]+' moved up.',15,hp(a,{[a[s]]:'cmp'}));i=s}}};
-/* ---- catalogue ---- */
-const insC=`Node* insert(Node* r, int k) {
-  if (!r) return new Node(k);
-  if (k < r->key) r->left  = insert(r->left,  k);
-  else if (k > r->key) r->right = insert(r->right, k);
-  return r;
-}`;
-const T=[
-{n:'1 · Constructs & IDE',cx:'A loop that runs n times costs O(n). Use the IDE debugger to step through lines exactly like this.',v:[V('Loop, variable & condition',`int sum = 0;
-for (int i = 1; i <= 5; i++) {
-    sum += i;      // accumulate
-}
-cout << sum;       // prints 15`,()=>{let s=0;const c=i=>cells(['i = '+i,'sum = '+s]);fr('Declare','A variable is a named memory location; sum starts at 0.',0,c('?'));
-for(let i=1;i<=5;i++){fr('Test i <= 5','i = '+i+', so the condition is true.',1,c(i));s+=i;fr('sum += '+i,'sum is now '+s+'.',2,c(i))}
-fr('Loop exits','After i++ gives 6, the condition is false.',3,c(6));fr('Output','The program prints '+s+'.',4,c(6),lb('Output: '+s))})]},
-{n:'2 · Arrays & pointers',cx:'Index access O(1) · insert/delete in the middle O(n) · p++ moves by sizeof(element).',v:[V('Array & pointer arithmetic',`int a[5] = {4, 8, 15, 16, 23};
-int *p = a;            // p -> a[0]
-for (int i = 0; i < 5; i++) {
-    cout << *p << " ";
-    p++;               // +sizeof(int) bytes
-}`,()=>{const a=[4,8,15,16,23];fr('Declare array','Elements sit side by side in memory; a[i] lives at address a + i.',0,cells(a));fr('Pointer','p stores the address of a[0], so *p is 4.',1,cells(a,{0:'cmp'},{0:'p'}));
-for(let i=0;i<5;i++){fr('Dereference','*p reads a['+i+'] = '+a[i]+'.',3,cells(a,{[i]:'cmp'},{[i]:'p'}));fr('p++','Adding 1 to an int* moves it 4 bytes to the next element.',4,i<4?cells(a,{[i+1]:'swp'},{[i+1]:'p'}):cells(a)+lb('p now points one past the end'))}})]},
-{n:'3 · Linked list',cx:'Insert at head O(1) · insert at tail O(n) (O(1) with a tail pointer) · search/delete O(n).',v:[{...V('Singly linked list',LLC.s,ll('s'))}]},
-{n:'4 · Doubly & circular',cx:'With head and tail pointers, insertion at either end is O(1). Deleting a known node in a doubly list is O(1).',v:[V('Doubly linked list',LLC.d,ll('d')),V('Circular linked list',LLC.c,ll('c'))]},
-{n:'5 · Stack',cx:'push, pop, peek: all O(1). Array stack can overflow; list stack grows until memory runs out.',v:[V('Stack using an array',`const int N = 6; int s[N], top = -1;
-void push(int x) {
-  if (top == N-1) return;   // overflow
-  s[++top] = x;
-}
-int pop() {
-  if (top == -1) return -1; // underflow
-  return s[top--];
-}`,stackArr),V('Stack using a linked list',`void push(int x) {
-  head = new Node{x, head};
-}
-int pop() {
-  if (!head) return -1;       // underflow
-  Node* t = head; int v = t->data;
-  head = head->next; delete t;
-  return v;
-}`,stackList)]},
-{n:'6 · Queue',cx:'enqueue, dequeue: O(1). A circular array reuses freed slots, which a plain array queue cannot.',v:[V('Circular array queue',`const int N = 5; int q[N], f = 0, r = 0, cnt = 0;
-void enqueue(int x) {
-  if (cnt == N) return;     // full
-  q[r] = x; r = (r+1) % N; cnt++;
-}
-int dequeue() {
-  if (cnt == 0) return -1;  // empty
-  int v = q[f]; f = (f+1) % N; cnt--;
-  return v;
-}`,queueArr),V('Queue using a linked list',`void enqueue(int x) {
-  Node* n = new Node{x, nullptr};
-  if (rear) rear->next = n; else front = n;
-  rear = n;
-}
-int dequeue() {
-  if (!front) return -1;
-  Node* t = front; int v = t->data;
-  front = front->next; if (!front) rear = nullptr;
-  delete t; return v;
-}`,queueList)]},
-{n:'7 · Elementary sorts',cx:'All three are O(n²) time, O(1) space. Insertion sort is O(n) on nearly sorted data; selection sort does at most n−1 swaps.',v:[V('Bubble sort',`void bubbleSort(int a[], int n) {
-  for (int i = 0; i < n-1; i++)
-    for (int j = 0; j < n-i-1; j++)
-      if (a[j] > a[j+1])
-        swap(a[j], a[j+1]);
-}`,bubble),V('Selection sort',`for (int i = 0; i < n-1; i++) {
-  int m = i;
-  for (int j = i+1; j < n; j++)
-    if (a[j] < a[m]) m = j;
-  swap(a[i], a[m]);
-}`,selection),V('Insertion sort',`for (int i = 1; i < n; i++) {
-  int key = a[i], j = i - 1;
-  while (j >= 0 && a[j] > key) {
-    a[j+1] = a[j]; j--;
+@media(pointer:coarse){.player-row button,.speed select,button,select,summary{min-height:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.mobile-step{display:none}
+@media(max-width:670px){.mobile-step{display:block;color:var(--green);font-size:13px;font-weight:650;line-height:1.35}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <div class="brand"><svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true"><path d="M16 7v6L7 21m9-8 9 8" fill="none" stroke="currentColor" stroke-width="2.3"/><g fill="currentColor"><circle cx="16" cy="6" r="4"/><circle cx="6" cy="23" r="4"/><circle cx="26" cy="23" r="4"/></g></svg><span>Data structures lab</span></div>
+    <a href="#guide" class="top-link">Code guide <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+<main class="shell">
+  <div class="hero"><h1>BST <span>&amp;</span> AVL trees</h1>
+    <p>Follow the links in a binary search tree and watch an AVL tree restore its balance after a change.</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Tree topic">
+    <button type="button" role="tab" id="tab-bst" data-group="bst" aria-selected="true" aria-controls="workbench">BST operations</button>
+    <button type="button" role="tab" id="tab-insert" data-group="insert" aria-selected="false" aria-controls="workbench" tabindex="-1">AVL insertion</button>
+    <button type="button" role="tab" id="tab-remove" data-group="remove" aria-selected="false" aria-controls="workbench" tabindex="-1">AVL deletion</button>
+  </nav>
+  <section id="workbench" role="tabpanel" aria-labelledby="tab-bst">
+    <div class="example-row">
+      <label class="example-picker"><span>Example</span><select id="preset" aria-label="Example"></select></label>
+      <button type="button" class="custom-toggle" id="edit" aria-controls="custom" aria-expanded="false"><span aria-hidden="true">✎</span> Edit example</button>
+    </div>
+    <form id="custom" hidden>
+      <div class="form-grid">
+        <label>Starting keys, in insertion order<input id="seed" type="text" placeholder="Leave empty to start at the root link" autocomplete="off"></label>
+        <label>Operation<select id="operation"></select></label>
+        <label id="target-label"><span id="target-text">Key</span><input id="target" type="text" autocomplete="off"></label>
+        <button class="primary" type="submit">Apply example</button>
+      </div>
+      <p class="hint">Separate integers with commas or spaces. Use up to 15 distinct keys from −999 to 999. Equal keys are stored once.</p>
+      <p id="form-error" role="alert" hidden></p>
+    </form>
+    <div class="columns">
+      <figure class="diagram-card">
+        <figcaption><h2>Tree view</h2><span class="legend"><span><i class="dot active"></i>Current</span><span><i class="dot related"></i>Related</span></span></figcaption>
+        <div class="seed-bar"><span>Starting keys</span><b id="seed-summary"></b></div>
+        <div id="scene-scroll" class="scene-scroll"><svg id="tree-svg" role="img" aria-labelledby="tree-title tree-desc"></svg></div>
+        <div id="height-legend" class="height-legend" hidden><b>h</b> height <span>·</span> <b>BF</b> left height − right height</div>
+        <div class="state-tray"><p id="mobile-step" class="mobile-step"></p>
+          <div class="state-line"><span class="state-label" id="trail-label"></span><span id="trail" class="tokens"></span></div>
+          <div class="state-line" id="queue-row" hidden><span class="state-label">Queue <small>front first</small></span><span class="tokens" id="queue"></span></div>
+        </div>
+        <div class="player">
+          <label class="scrub"><span class="sr">Animation step</span><input id="step-slider" type="range" aria-label="Animation step" min="1" max="1" value="1" step="1"></label>
+          <div class="player-row">
+            <div class="play-group"><button type="button" id="restart" class="icon-button" title="Restart" aria-label="Restart from step one">↺</button>
+              <button type="button" id="prev" class="icon-button" title="Previous step" aria-label="Previous step">◀︎</button>
+              <button type="button" id="play" class="primary play"><span aria-hidden="true" id="play-icon">▶︎</span><span id="play-label">Play</span></button>
+              <button type="button" id="next" class="next">Next <span aria-hidden="true">→</span></button></div>
+            <label class="speed"><span>Speed</span><select aria-label="Playback speed" id="speed"><option value="3200">0.5×</option><option value="1600" selected>1×</option><option value="900">1.75×</option></select></label>
+          </div>
+        </div>
+      </figure>
+      <aside class="step-card">
+        <div class="narration" aria-live="polite" aria-atomic="true">
+          <div class="step-top"><span id="step-counter"></span><span class="stage" id="stage"></span></div>
+          <h2 id="step-title"></h2><p id="step-detail"></p>
+        </div>
+        <div class="code-panel">
+          <div class="code-bar"><span>C++17</span><span id="fn-name"></span></div>
+          <div id="snippet" class="snippet" aria-label="Relevant C++ source lines"></div>
+        </div>
+        <button type="button" id="open-fn" class="function-link">Read this function <span aria-hidden="true">↓</span></button>
+      </aside>
+    </div>
+  </section>
+  <section id="guide" class="guide">
+    <div class="section-heading"><h2>Code guide</h2><span id="guide-topic"></span></div>
+    <div id="guide-body"></div>
+    <details id="reader" class="reader">
+      <summary>Read the C++ program</summary>
+      <div class="reader-content">
+        <div class="reader-toolbar"><label>Function<select id="read-fn"></select></label><button type="button" id="download">Download .cpp</button></div>
+        <p id="read-note"></p><div class="source-scroll"><div id="source-code"></div></div>
+        <p class="compile"><b>Compile</b> <code>g++ -std=c++17 BST_AVL.cpp -o bst_avl</code><br><b>Run</b> <code>./bst_avl</code> on Linux or macOS, or <code>.\bst_avl.exe</code> in Windows PowerShell.</p>
+      </div>
+    </details>
+  </section>
+  <noscript>This animation uses JavaScript. Enable it in your browser to step through the tree.</noscript>
+</main>
+<script id="cpp-data" type="application/json">{"text": "// Linked binary search trees and AVL trees. Compile with C++17.\n// Each operation returns a possibly different subtree root. Keep that return value.\n#include <algorithm>\n#include <initializer_list>\n#include <iostream>\n#include <queue>\n\nenum class TreeKind { BST, AVL };\n\nstruct Node {\n    int key;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    int height = 1;  // Cached only for AVL operations. A new leaf has height 1.\n\n    explicit Node(int value) : key(value) {}\n};\n\nint height(const Node* root) {\n    return root ? root->height : 0;\n}\n\nint balance(const Node* root) {\n    return root ? height(root->left) - height(root->right) : 0;\n}\n\nvoid updateHeight(Node* root) {\n    root->height = 1 + std::max(height(root->left), height(root->right));\n}\n\nNode* rotateRight(Node* root) {\n    Node* promoted = root->left;\n    Node* middle = promoted->right;\n    root->left = middle;\n    promoted->right = root;\n    updateHeight(root);      // The old root moved down.\n    updateHeight(promoted);  // Its new parent depends on that height.\n    return promoted;\n}\n\nNode* rotateLeft(Node* root) {\n    Node* promoted = root->right;\n    Node* middle = promoted->left;\n    root->right = middle;\n    promoted->left = root;\n    updateHeight(root);\n    updateHeight(promoted);\n    return promoted;\n}\n\nNode* rebalance(Node* root) {\n    updateHeight(root);\n    int bf = balance(root);\n    if (bf > 1) {\n        if (balance(root->left) < 0) {\n            root->left = rotateLeft(root->left);  // LR: straighten the left child.\n        }\n        return rotateRight(root);                 // LL, or the second half of LR.\n    }\n    if (bf < -1) {\n        if (balance(root->right) > 0) {\n            root->right = rotateRight(root->right);  // RL: straighten the right child.\n        }\n        return rotateLeft(root);                     // RR, or the second half of RL.\n    }\n    return root;\n}\n\nNode* insertNode(Node* root, int key, TreeKind kind) {\n    if (!root) return new Node(key);\n    if (key < root->key) {\n        root->left = insertNode(root->left, key, kind);\n    } else if (key > root->key) {\n        root->right = insertNode(root->right, key, kind);\n    } else {\n        return root;  // An equal key is already in the tree.\n    }\n    if (kind == TreeKind::AVL) return rebalance(root);\n    return root;\n}\n\nconst Node* search(const Node* root, int key) {\n    while (root) {\n        if (key == root->key) return root;\n        if (key < root->key) {\n            root = root->left;\n        } else {\n            root = root->right;\n        }\n    }\n    return nullptr;\n}\n\n// The smallest key in a nonempty subtree is its leftmost node.\nconst Node* minimum(const Node* root) {\n    while (root->left) {\n        root = root->left;\n    }\n    return root;\n}\n\nNode* deleteNode(Node* root, int key, TreeKind kind) {\n    if (!root) return nullptr;  // This search path ended at an empty link.\n    if (key < root->key) {\n        root->left = deleteNode(root->left, key, kind);\n    } else if (key > root->key) {\n        root->right = deleteNode(root->right, key, kind);\n    } else {\n        if (!root->left || !root->right) {\n            Node* child = root->left ? root->left : root->right;\n            delete root;\n            return child;  // For a leaf, child is nullptr.\n        }\n        const Node* successor = minimum(root->right);\n        root->key = successor->key;\n        root->right = deleteNode(root->right, root->key, kind);\n    }\n    if (kind == TreeKind::AVL) return rebalance(root);\n    return root;\n}\n\nvoid inorder(const Node* root) {\n    if (!root) return;\n    inorder(root->left);\n    std::cout << root->key << ' ';\n    inorder(root->right);\n}\n\nvoid preorder(const Node* root) {\n    if (!root) return;\n    std::cout << root->key << ' ';\n    preorder(root->left);\n    preorder(root->right);\n}\n\nvoid postorder(const Node* root) {\n    if (!root) return;\n    postorder(root->left);\n    postorder(root->right);\n    std::cout << root->key << ' ';\n}\n\nvoid levelorder(const Node* root) {\n    if (!root) return;\n    std::queue<const Node*> pending;\n    pending.push(root);\n    while (!pending.empty()) {\n        const Node* current = pending.front();\n        pending.pop();\n        std::cout << current->key << ' ';\n        if (current->left) pending.push(current->left);\n        if (current->right) pending.push(current->right);\n    }\n}\n\nvoid clearTree(Node* root) {\n    if (!root) return;\n    clearTree(root->left);\n    clearTree(root->right);\n    delete root;\n}\n\n// Start a fresh tree. The sequence is the insertion order.\nNode* build(std::initializer_list<int> keys, TreeKind kind) {\n    Node* root = nullptr;\n    for (int key : keys) {\n        root = insertNode(root, key, kind);\n    }\n    return root;\n}\n\nvoid showInsertion(const char* name, std::initializer_list<int> keys) {\n    Node* root = build(keys, TreeKind::AVL);\n    std::cout << name << \" -> level-order: \";\n    levelorder(root);\n    std::cout << '\\n';\n    clearTree(root);\n}\n\nint main() {\n    Node* bst = build({50, 30, 70, 20, 40, 60, 80}, TreeKind::BST);\n    std::cout << \"BST\\nIn-order:   \"; inorder(bst);\n    std::cout << \"\\nPre-order:  \"; preorder(bst);\n    std::cout << \"\\nPost-order: \"; postorder(bst);\n    std::cout << \"\\nLevel-order: \"; levelorder(bst);\n    std::cout << '\\n';\n    for (int target : {40, 99}) {\n        std::cout << \"Search \" << target << \": \"\n                  << (search(bst, target) ? \"found\" : \"absent\") << '\\n';\n    }\n    // In this order, the targets have zero, one, and two children respectively.\n    for (int target : {20, 30, 50}) {\n        bst = deleteNode(bst, target, TreeKind::BST);\n        std::cout << \"Delete \" << target << \" -> in-order: \";\n        inorder(bst);\n        std::cout << '\\n';\n    }\n    clearTree(bst);\n\n    std::cout << \"\\nAVL insertion\\n\";\n    showInsertion(\"LL: 30, 20, 10\", {30, 20, 10});\n    showInsertion(\"RR: 10, 20, 30\", {10, 20, 30});\n    showInsertion(\"LR: 30, 10, 20\", {30, 10, 20});\n    showInsertion(\"RL: 10, 30, 20\", {10, 30, 20});\n\n    Node* avl = build({50, 30, 70, 40}, TreeKind::AVL);\n    std::cout << \"\\nAVL before deleting 70: \";\n    levelorder(avl);\n    avl = deleteNode(avl, 70, TreeKind::AVL);\n    std::cout << \"\\nAfter LR repair: \";\n    levelorder(avl);\n    std::cout << \"\\nRoot \" << avl->key << \", height \" << height(avl)\n              << \", balance \" << balance(avl) << '\\n';\n    clearTree(avl);\n    return 0;\n}\n", "ranges": {"Node": [9, 16], "height": [18, 20], "balance": [22, 24], "updateHeight": [26, 28], "rotateRight": [30, 38], "rotateLeft": [40, 48], "rebalance": [50, 66], "insertNode": [68, 79], "search": [81, 91], "minimum": [94, 99], "deleteNode": [101, 119], "inorder": [121, 126], "preorder": [128, 133], "postorder": [135, 140], "levelorder": [142, 153], "clearTree": [155, 160], "build": [163, 169], "showInsertion": [171, 177], "main": [179, 215]}}</script>
+<script>const baseBST = [50, 30, 70, 20, 40, 60, 80];
+const labGroups = {
+  bst: {
+    name: "BST operations", avl: false,
+    presets: [
+      ["Search for 40", baseBST, "search", [40]],
+      ["Search for 99 · missing key", baseBST, "search", [99]],
+      ["In-order traversal", baseBST, "inorder", []],
+      ["Pre-order traversal", baseBST, "preorder", []],
+      ["Post-order traversal", baseBST, "postorder", []],
+      ["Level-order traversal", baseBST, "levelorder", []],
+      ["Delete 20 · leaf", baseBST, "delete", [20]],
+      ["Delete 30 · one child", [50, 30, 70, 40, 60, 80], "delete", [30]],
+      ["Delete 50 · two children", baseBST, "delete", [50]],
+      ["Insert 65", baseBST, "insert", [65]]
+    ]
+  },
+  insert: {
+    name: "AVL insertion", avl: true,
+    presets: [
+      ["LL · single right rotation", [], "insert", [30, 20, 10]],
+      ["RR · single left rotation", [], "insert", [10, 20, 30]],
+      ["LR · left then right", [], "insert", [30, 10, 20]],
+      ["RL · right then left", [], "insert", [10, 30, 20]],
+      ["LL · transfer a nonempty middle subtree", [40, 20, 60, 10, 30], "insert", [5]]
+    ]
+  },
+  remove: {
+    name: "AVL deletion", avl: true,
+    presets: [
+      ["Delete 70 · left–right rotation", [50, 30, 70, 40], "delete", [70]],
+      ["Delete 10 · right–left rotation", [30, 10, 50, 40], "delete", [10]],
+      ["Delete 50 · single right, child BF is 0", [40, 20, 50, 10, 30], "delete", [50]],
+      ["Delete 10 · single left, child BF is 0", [20, 10, 40, 30, 50], "delete", [10]],
+      ["Delete 40 · two children and a successor", [40, 20, 60, 10, 30, 50, 70, 55], "delete", [40]],
+      ["Delete 20 · one child", [40, 20, 60, 10], "delete", [20]],
+      ["Delete 20 · last node", [20], "delete", [20]],
+      ["Delete 12 · rebalance at two ancestors", [8, 5, 11, 3, 6, 10, 12, 2, 4, 7, 9, 1], "delete", [12]],
+      ["Delete 99 · missing key", [40, 20, 60], "delete", [99]]
+    ]
   }
-  a[j+1] = key;
-}`,insertion)]},
-{n:'8 · Merge sort',cx:'O(n log n) in every case · O(n) extra space · stable.',v:[V('Merge sort',`void mergeSort(int a[], int l, int r) {
-  if (l >= r) return;
-  int m = (l + r) / 2;
-  mergeSort(a, l, m);
-  mergeSort(a, m+1, r);
-  merge(a, l, m, r);
+};
+
+const traversalNames = {inorder: "In-order", preorder: "Pre-order", postorder: "Post-order", levelorder: "Level-order"};
+const dfsOrder = {inorder: ["left", "visit", "right"], preorder: ["visit", "left", "right"], postorder: ["left", "right", "visit"]};
+const signed = x => x > 0 ? "+" + x : String(x);
+const h = n => n ? n.height : 0;
+const bf = n => n ? h(n.left) - h(n.right) : 0;
+function update(n) { n.height = 1 + Math.max(h(n.left), h(n.right)); }
+function snapshot(n) {
+  if (!n) return null;
+  const left = snapshot(n.left), right = snapshot(n.right);
+  return {id:n.id, key:n.key, left, right, height:1 + Math.max(h(left), h(right)), balance:h(left)-h(right)};
 }
-void merge(int a[], int l, int m, int r) {
-  // copy both halves to t[], then repeatedly
-  // take the smaller front element
-  while (i <= m && j <= r)
-    a[k++] = (t[i] <= t[j]) ? t[i++] : t[j++];
-  // copy leftovers from either half
-}`,merge)]},
-{n:'9 · BST',cx:'Average O(log n); worst case O(n) when keys arrive in sorted order. In-order traversal gives sorted output.',v:[V('Insert keys',insC,insG(KB,0,LB)),V('Search',`Node* search(Node* r, int k) {
-  if (!r || r->key == k) return r;
-  if (k < r->key) return search(r->left, k);
-  return search(r->right, k);
-}`,()=>{const t=build(KB,0);fr('Tree ready','Searching for 60, then for 65.',0,tree(t.r));srch(t,60);srch(t,65)}),
-V('Delete (3 cases)',`Node* remove(Node* r, int k) {
-  if (!r) return r;
-  if (k < r->key) r->left = remove(r->left, k);
-  else if (k > r->key) r->right = remove(r->right, k);
-  else {
-    if (!r->left || !r->right) {   // 0 or 1 child
-      Node* c = r->left ? r->left : r->right;
-      delete r; return c;
+function keysInorder(n) {
+  return n ? [...keysInorder(n.left), n.key, ...keysInorder(n.right)] : [];
+}
+
+class Trace {
+  constructor(avl, initial, operation, values) {
+    this.avl = avl;
+    this.tree = {root:null};
+    this.nextId = 0;
+    this.frames = [];
+    this.recording = false;
+    this.trail = [];
+    this.queue = [];
+    this.visited = new Set();
+    this.trailLabel = "";
+    for (const key of initial) this.insert(this.tree, "root", key);
+    this.recording = true;
+    this.trail = [];
+    this.queue = [];
+    this.operation = operation;
+    this.trailLabel = operation in traversalNames ? "Output" : operation === "insert" ? "Added keys" : "Search path";
+    const current = this.tree.root;
+    const initialText = current ? "The root is " + current.key + ". " : "The root link is empty. ";
+    const descriptions = {
+      search: "Compare the target with this key and follow the appropriate child link.",
+      insert: "Insert " + values.join(" → ") + " in this order. Follow each key to its empty link.",
+      delete: "Locate " + values[0] + " by comparing keys along one path.",
+      inorder: "At each node, process its left subtree, visit the node, then process its right subtree.",
+      preorder: "Visit each node before entering its left and right subtrees.",
+      postorder: "Process the left and right subtrees before visiting their parent.",
+      levelorder: "Start a queue at the root and visit one level at a time."
+    };
+    const fn = operation === "insert" ? "insertNode" : operation === "delete" ? "deleteNode" : operation;
+    this.frame("Setup", current ? "Start at the root" : "Start with an empty tree", initialText + descriptions[operation], fn, null, current);
+    if (operation === "insert") {
+      for (const key of values) this.insert(this.tree, "root", key);
+    } else if (operation === "delete") {
+      this.found = false;
+      this.remove(this.tree, "root", values[0], false);
+    } else if (operation === "search") {
+      this.search(values[0]);
+      return;
+    } else if (operation === "levelorder") {
+      this.levelorder();
+    } else {
+      this.dfs(current, operation);
     }
-    Node* s = minNode(r->right);   // in-order successor
-    r->key = s->key;
-    r->right = remove(r->right, s->key);
+
+    const root = this.tree.root;
+    let title, detail;
+    if (operation in traversalNames) {
+      title = traversalNames[operation] + " traversal complete";
+      detail = this.trail.length ? "Read the output from left to right. Each of the " + this.trail.length + " nodes was visited once." : "An empty tree produces an empty output sequence.";
+    } else {
+      title = operation === "delete" ? this.found ? "Deletion complete" : "Key absent" : "Insertion complete";
+      if (operation === "delete" && !this.found) detail = values[0] + " was absent. The tree keeps its original keys and shape.";
+      else if (root) detail = "The root is " + root.key + ". In-order gives " + keysInorder(root).join(", ") + ".";
+      else detail = "The last node was removed. The caller now holds an empty root link.";
+      if (avl && root) detail += " Every balance factor is between −1 and +1.";
+    }
+    this.frame("Result", title, detail, fn, null, root && !(operation in traversalNames) ? root : null);
   }
-  return r;
-}`,()=>{const t=build(KB,0);fr('Tree ready','Delete 20 (leaf), 30 (one child), then 50 (two children).',0,tree(t.r));[20,30,50].forEach(k=>del(t,k,0,1,LB))}),
-V('In-order traversal',tcode('in'),trav('in')),V('Pre-order traversal',tcode('pre'),trav('pre')),V('Post-order traversal',tcode('post'),trav('post')),
-V('Level-order traversal',`void levelOrder(Node* root) {
-  queue<Node*> q; q.push(root);
-  while (!q.empty()) {
-    Node* n = q.front(); q.pop();
-    visit(n);
-    if (n->left)  q.push(n->left);
-    if (n->right) q.push(n->right);
+
+  frame(stage, title, detail, fn, mark, primary=null, related=null) {
+    if (!this.recording) return;
+    this.frames.push({stage, title, detail, fn, mark, root:snapshot(this.tree.root),
+      primary:primary ? primary.id : null, related:related ? related.id : null,
+      trail:[...this.trail], trailLabel:this.trailLabel, queue:[...this.queue],
+      visited:[...this.visited]});
   }
-}`,()=>{const t=build(KB,0),out=[],q=[t.r],vis={},Q=h=>tree(t.r,h)+lb('Queue')+cells(q.map(n=>n.v))+lb('Output')+cells(out);
-fr('Start','Push the root into a queue.',1,Q({[t.r.v]:'swp'}));
-while(q.length){const n=q.shift();fr('Pop '+n.v,'Take the front node.',3,Q({...vis,[n.v]:'cmp'}));out.push(n.v);vis[n.v]='ok';fr('Visit '+n.v,'Record it.',4,Q({...vis,[n.v]:'new'}));
-[n.l,n.r].forEach(c=>c&&q.push(c));if(n.l||n.r)fr('Push children','Left child, then right child, join the queue.',5,Q({...vis,...Object.fromEntries(q.map(x=>[x.v,'swp']))}))}
-fr('Done','Visited level by level: '+out.join(', ')+'.',0,Q(vis))})]},
-{n:'10 · AVL tree',cx:'Search, insert, delete: O(log n) guaranteed. Insert needs at most one (single or double) rotation; delete may need O(log n).',v:[
-V('Insert: single rotations (RR, LL)',`Node* insert(Node* n, int k) {   // BST insert, then:
-  n->height = 1 + max(h(n->left), h(n->right));
-  int b = h(n->left) - h(n->right);   // balance factor
-  if (b >  1 && k < n->left->key)  return rotateRight(n);   // LL
-  if (b < -1 && k > n->right->key) return rotateLeft(n);    // RR
-  if (b >  1 && k > n->left->key)  { n->left = rotateLeft(n->left); return rotateRight(n); }   // LR
-  if (b < -1 && k < n->right->key) { n->right = rotateRight(n->right); return rotateLeft(n); } // RL
-  return n;
-}`,insG([10,20,30,5,3],1,LI)),
-V('Insert: double rotations (RL, LR)',`Node* insert(Node* n, int k) {   // BST insert, then:
-  n->height = 1 + max(h(n->left), h(n->right));
-  int b = h(n->left) - h(n->right);   // balance factor
-  if (b >  1 && k < n->left->key)  return rotateRight(n);   // LL
-  if (b < -1 && k > n->right->key) return rotateLeft(n);    // RR
-  if (b >  1 && k > n->left->key)  { n->left = rotateLeft(n->left); return rotateRight(n); }   // LR
-  if (b < -1 && k < n->right->key) { n->right = rotateRight(n->right); return rotateLeft(n); } // RL
-  return n;
-}`,insG([10,30,20,60,50,5,8],1,LI)),
-V('Delete with rebalancing',`Node* remove(Node* n, int k) {   // BST delete, then:
-  int b = h(n->left) - h(n->right);
-  if (b >  1 && balance(n->left)  >= 0) return rotateRight(n);   // LL
-  if (b >  1 && balance(n->left)  <  0) { n->left = rotateLeft(n->left); return rotateRight(n); }  // LR
-  if (b < -1 && balance(n->right) <= 0) return rotateLeft(n);    // RR
-  if (b < -1 && balance(n->right) >  0) { n->right = rotateRight(n->right); return rotateLeft(n); } // RL
-  return n;
-}`,()=>{const t=build([50,30,70,20,40,60,10],1);fr('AVL tree ready','Deleting 70 will make the root left-heavy.',0,tree(t.r,{},1));del(t,70,1,1,LD)})]},
-{n:'11 · Graph traversal',cx:'Both BFS and DFS run in O(V + E) with adjacency lists. BFS finds shortest paths in unweighted graphs.',v:[V('Breadth-first search',`void bfs(int s) {
-  queue<int> q; visited[s] = true; q.push(s);
-  while (!q.empty()) {
-    int u = q.front(); q.pop();
-    visit(u);
-    for (int v : adj[u])
-      if (!visited[v]) { visited[v] = true; q.push(v); }
+
+  insert(parent, side, key) {
+    const n = parent[side];
+    if (!n) {
+      const node = {id:++this.nextId, key, left:null, right:null, height:1};
+      parent[side] = node;
+      if (this.recording) this.trail.push(key);
+      this.frame("Link", "Attach " + key + " as a leaf", side === "root" ? "The empty root link now points to the new node." : "The " + side + " pointer of " + parent.key + " now points to " + key + ". Both of its child pointers are null.", "insertNode", "return new Node(key)", node, side === "root" ? null : parent);
+      return;
+    }
+    if (key === n.key) {
+      this.frame("Compare", "Key " + key + " already exists", "The equality case returns this node. The set of keys stays the same.", "insertNode", "An equal key", n);
+      return;
+    }
+    const next = key < n.key ? "left" : "right";
+    this.frame("Compare", "Insert " + key + " · go " + next, key + (next === "left" ? " < " : " > ") + n.key + ". Follow the " + next + " child link of " + n.key + ".",
+      "insertNode", "root->" + next + " = insertNode", n, n[next]);
+    this.insert(n, next, key);
+    if (this.avl) this.repair(parent, side);
   }
-}`,bfs),V('Depth-first search',`void dfs(int u) {
-  visited[u] = true; visit(u);
-  for (int v : adj[u])
-    if (!visited[v]) dfs(v);
-}`,dfs)]},
-{n:'12 · Hashing',cx:'Average O(1) insert and search; worst case O(n) if everything collides. Keep the load factor low.',v:[V('Separate chaining',`const int M = 7; vector<list<int>> t(M);
-void insert(int k) {
-  int i = k % M;          // hash function
-  t[i].push_back(k);      // collision? extend the chain
-}`,hchain),V('Linear probing',`const int M = 7; int t[M];   // -1 = empty
-void insert(int k) {
-  int i = k % M;
-  while (t[i] != -1)       // slot taken: probe
-    i = (i + 1) % M;
-  t[i] = k;
-}`,hprobe)]},
-{n:'13 · Heaps',cx:'insert and extract-min: O(log n) · peek O(1) · build-heap O(n) · heap sort O(n log n).',v:[V('Min-heap insert (sift up)',`void insert(int k) {
-  h[n] = k; int i = n++;
-  while (i > 0 && h[(i-1)/2] > h[i]) {   // parent larger: sift up
-    swap(h[i], h[(i-1)/2]);
-    i = (i-1)/2;
+
+  rotate(parent, side, direction) {
+    const old = parent[side];
+    const toward = direction === "right" ? "left" : "right";
+    const promoted = old[toward];
+    const middle = promoted[direction];
+    old[toward] = middle;
+    promoted[direction] = old;
+    parent[side] = promoted;
+    update(old); update(promoted);
+    const middleText = middle ? " The middle subtree rooted at " + middle.key + " transfers to " + old.key + "’s " + toward + " link." : " The middle subtree is empty.";
+    this.frame("Rotation", "Rotate " + direction + " at " + old.key,
+      promoted.key + " moves up. " + old.key + " becomes its " + direction + " child." + middleText + " Refresh the old root’s height first.",
+      direction === "right" ? "rotateRight" : "rotateLeft", "promoted->" + direction + " = root", promoted, old);
+  }
+
+  repair(parent, side) {
+    const n = parent[side];
+    update(n);
+    const b = bf(n);
+    this.frame("Height", "Check the height at " + n.key, "Left height " + h(n.left) + ", right height " + h(n.right) + ". Height = 1 + max(" + h(n.left) + ", " + h(n.right) + ") = " + n.height + ". BF = " + h(n.left) + " − " + h(n.right) + " = " + signed(b) + ". " + (Math.abs(b) <= 1 ? "The subtree is balanced." : "This subtree needs a rotation."), "rebalance", "int bf = balance(root)", n);
+    if (Math.abs(b) <= 1) return;
+    const leftHeavy = b > 1;
+    const heavySide = leftHeavy ? "left" : "right";
+    const child = n[heavySide];
+    const c = bf(child);
+    const inner = leftHeavy ? c < 0 : c > 0;
+    const name = leftHeavy ? inner ? "LR" : "LL" : inner ? "RL" : "RR";
+    const finalTurn = leftHeavy ? "right" : "left";
+    const firstTurn = leftHeavy ? "left" : "right";
+    const rule = inner ? "First rotate " + firstTurn + " at " + child.key + ", then " + finalTurn + " at " + n.key + "." : "One " + finalTurn + " rotation at " + n.key + " restores balance here.";
+    this.frame("Balance", "Choose the " + name + " repair", n.key + " is " + heavySide + "-heavy. Its " + heavySide + " child " + child.key + " has BF " + signed(c) + ". " + (c === 0 ? "A zero child balance takes the single-rotation case. " : "") + rule,
+      "rebalance", "if (balance(root->" + heavySide + ")", n, child);
+    if (inner) this.rotate(n, heavySide, firstTurn);
+    this.rotate(parent, side, finalTurn);
+  }
+
+  search(key) {
+    let n = this.tree.root;
+    while (n) {
+      this.trail.push(n.key);
+      if (key === n.key) {
+        this.frame("Result", "Found " + key, "The target equals the current key. Return the pointer to this node after checking " + this.trail.length + (this.trail.length === 1 ? " node." : " nodes."), "search", "return root;", n);
+        return;
+      }
+      const next = key < n.key ? "left" : "right";
+      this.frame("Compare", "Follow the " + next + " link", key + (next === "left" ? " < " : " > ") + n.key + ". Continue in the " + next + " subtree of " + n.key + ".", "search", "root = root->" + next, n, n[next]);
+      n = n[next];
+    }
+    this.frame("Result", "Key " + key + " is absent", "The search reached an empty child link. The function returns nullptr.", "search", "return nullptr");
+  }
+
+  remove(parent, side, key, removingSuccessor) {
+    const n = parent[side];
+    if (!n) {
+      this.frame("Compare", "Reach an empty link", "The subtree is empty, so the search for " + key + " ends here.", "deleteNode", "if (!root)", side === "root" ? null : parent);
+      return;
+    }
+    if (!removingSuccessor) this.trail.push(n.key);
+    if (key !== n.key) {
+      const next = key < n.key ? "left" : "right";
+      this.frame("Compare", "Follow the " + next + " link", key + (next === "left" ? " < " : " > ") + n.key + ". Continue from the " + next + " link of " + n.key + ".", "deleteNode", "root->" + next + " = deleteNode(root->" + next + ", key", n, n[next]);
+      this.remove(n, next, key, removingSuccessor);
+    } else {
+      this.found = true;
+      const count = Number(!!n.left) + Number(!!n.right);
+      this.frame("Match", (removingSuccessor ? "Locate the original successor " : "Locate ") + n.key,
+        count === 0 ? n.key + " is a leaf. Both child links are null, so its parent will receive nullptr." :
+        count === 1 ? n.key + " has one child. Save that child pointer before freeing the current node." :
+        n.key + " has two children. Find the smallest key in its right subtree to replace this key.",
+        "deleteNode", count === 2 ? "const Node* successor" : "if (!root->left", n);
+      if (count < 2) {
+        const child = n.left || n.right;
+        parent[side] = child;
+        const link = side === "root" ? "The tree’s root link" : "The " + side + " pointer of " + parent.key;
+        this.frame("Unlink", child ? "Promote child " + child.key : "Remove leaf " + n.key,
+          "Free the node containing " + n.key + ". " + link + (child ? " now points to " + child.key + "." : " is now null.") + (this.avl && side !== "root" ? " Return to the parent to check its height." : ""),
+          "deleteNode", "return child;", child || (side === "root" ? null : parent), child && side !== "root" ? parent : null);
+        return;
+      }
+      let successor = n.right;
+      this.frame("Successor", "Enter the right subtree", "Begin the minimum search at " + successor.key + ". Each left link leads to a smaller candidate.", "deleteNode", "const Node* successor", successor, n);
+      while (successor.left) {
+        const smaller = successor.left;
+        this.frame("Successor", "Follow left to " + smaller.key, "The candidate " + successor.key + " has a left child. Move to " + smaller.key + " and check again.", "minimum", "root = root->left", successor, smaller);
+        successor = smaller;
+      }
+      this.frame("Successor", "Select successor " + successor.key, successor.key + " has no left child. It is the smallest key greater than " + n.key + ".", "minimum", "return root", successor, n);
+      const oldKey = n.key;
+      n.key = successor.key;
+      this.frame("Replace", "Copy " + successor.key + " into the target", "The node that held " + oldKey + " now holds " + n.key + ". Two nodes briefly display this key. Remove the original successor from the right subtree next.", "deleteNode", "root->key = successor->key", n, successor);
+      this.remove(n, "right", n.key, true);
+    }
+    if (this.avl) this.repair(parent, side);
+  }
+
+  emitVisit(n, fn, mark) {
+    this.trail.push(n.key);
+    this.visited.add(n.id);
+    const when = {inorder:"Its left subtree is complete. Emit the key before exploring the right subtree.",
+      preorder:"Emit the key as soon as the node is reached, before exploring either child.",
+      postorder:"Both child subtrees are complete. Emit the parent key now.",
+      levelorder:"Remove the front node from the queue and emit its key."};
+    this.frame("Visit", "Output " + n.key, when[fn], fn, mark, n);
+  }
+
+  dfs(n, fn) {
+    if (!n) return;
+    for (const action of dfsOrder[fn]) {
+      if (action === "visit") this.emitVisit(n, fn, "std::cout");
+      else if (n[action]) {
+        this.frame("Follow", "Descend " + action + " from " + n.key,
+          "Call " + fn + " on the subtree rooted at " + n[action].key + ". The return point at " + n.key + " stays on the call stack.", fn, fn + "(root->" + action, n, n[action]);
+        this.dfs(n[action], fn);
+        this.frame("Return", "Return to " + n.key, "The " + action + " subtree of " + n.key + " is complete. Resume the call at its next instruction.", fn, fn + "(root->" + action, n);
+      }
+    }
+  }
+
+  levelorder() {
+    const root = this.tree.root;
+    if (!root) return;
+    const pending = [root];
+    this.queue = [root.key];
+    this.frame("Queue", "Enqueue the root", "Put " + root.key + " at the back of the queue. The front is shown on the left.", "levelorder", "pending.push(root)", root);
+    while (pending.length) {
+      const n = pending.shift();
+      this.queue = pending.map(x => x.key);
+      this.emitVisit(n, "levelorder", "std::cout");
+      for (const dir of ["left", "right"]) {
+        if (!n[dir]) continue;
+        pending.push(n[dir]);
+        this.queue = pending.map(x => x.key);
+        this.frame("Queue", "Enqueue " + n[dir].key, "Add the " + dir + " child of " + n.key + " to the back. The next visit takes the front node.", "levelorder", "pending.push(current->" + dir, n[dir], n);
+      }
+    }
   }
 }
-int extractMin() {
-  int m = h[0]; h[0] = h[--n];            // last item to root
-  int i = 0;
-  while (true) {                          // sift down
-    int l = 2*i+1, r = 2*i+2, s = i;
-    if (l < n && h[l] < h[s]) s = l;
-    if (r < n && h[r] < h[s]) s = r;
-    if (s == i) break;
-    swap(h[i], h[s]); i = s;
+
+const functionNotes = {
+  all: "This complete program builds the sample BST, prints all four traversals, searches twice, and deletes a leaf, a one-child node, and a two-child node in sequence. It then runs four AVL insertion examples and the worked AVL deletion.",
+  Node: "A Node is one dynamically allocated record. key holds the value, and left and right hold addresses of child nodes. A null pointer marks an empty subtree. The constructor initializes a new leaf. The AVL code also uses its cached height.",
+  height: "A null link contributes height 0. A real AVL node stores its height, so reading the height takes constant time.",
+  balance: "Subtract the right subtree height from the left subtree height. A positive value leans left, a negative value leans right, and zero means equal heights.",
+  updateHeight: "Take the greater of the two child heights and add one for the current node. A leaf has two empty children and therefore height 1.",
+  rotateRight: "Save the left child and its right subtree. Promote the child, move the middle subtree to the old root’s left, and make the old root the promoted node’s right child. Refresh the lower node first, then its new parent. Return that parent so the caller reconnects it.",
+  rotateLeft: "Save the right child and its left subtree. Promote the child, move the middle subtree to the old root’s right, and make the old root the promoted node’s left child. Update both heights from the bottom up and return the promoted node.",
+  rebalance: "Refresh this node’s height. If its balance factor is +2 or −2, inspect its heavier child. A child leaning inward needs a preliminary rotation. The final rotation promotes a new subtree root. A heavy child with balance zero takes the single-rotation branch.",
+  insertNode: "An empty link creates a new node. For a smaller key, recurse left. For a larger key, recurse right. An equal key returns the existing node. Store each recursive return in its child pointer. In AVL mode each returning call also checks its subtree’s balance.",
+  search: "The loop compares the target with the current node. An equal key returns the node pointer. A smaller or larger key follows exactly one child pointer. Reaching nullptr ends an unsuccessful search. The caller’s root stays in place because the pointer parameter is passed by value.",
+  minimum: "Start at a nonempty subtree and follow left pointers until a node has no left child. When the starting subtree is the target’s right subtree, this leftmost node is the target’s in-order successor.",
+  deleteNode: "The first two comparisons locate the target. For zero or one child, save its surviving link, free the node, and return that link. For two children, copy the minimum key from the right subtree, then delete the original successor there. In AVL mode, rebalance each surviving ancestor on the way back.",
+  inorder: "A null link ends this call. The left call prints every smaller key, the output line prints the current key, and the right call prints every larger key. That order sorts the keys in a BST.",
+  preorder: "The output line runs before either recursive call, so each subtree’s root appears before its children. The calls then process left and right.",
+  postorder: "The output line runs after both recursive calls, so each node appears after its descendants. clearTree uses this same order to free children before their parent.",
+  levelorder: "The queue holds nodes waiting for a visit. Push the root, take the node from the front, print it, then push its left and right children at the back. This first-in, first-out order finishes a level before the next level.",
+  clearTree: "Recursively free the left subtree, then the right subtree, and finally the parent node. Every node created by new is eventually released by delete.",
+  build: "Start with a null root and insert each listed key in order. Save the returned pointer even on the first call, and again after any rotation that changes the root.",
+  showInsertion: "Build a fresh AVL tree for one three-key sequence, print its level-order output, then release it. Each case starts from an empty tree.",
+  main: "Follow the examples in order. The BST targets 20, 30, and 50 have zero, one, and two children at their respective deletion steps. Each AVL insertion case starts fresh. The final example deletes 70, performs an LR repair, and prints root 40."
+};
+
+const rotationTable = '<div class="table-wrap"><table><thead><tr><th>Case</th><th>Node BF</th><th>Heavy child BF</th><th>Repair</th></tr></thead><tbody>' +
+  '<tr><td><b>LL</b></td><td>+2</td><td>Left ≥ 0</td><td>Right at node</td></tr>' +
+  '<tr><td><b>LR</b></td><td>+2</td><td>Left &lt; 0</td><td>Left at child, right at node</td></tr>' +
+  '<tr><td><b>RR</b></td><td>−2</td><td>Right ≤ 0</td><td>Left at node</td></tr>' +
+  '<tr><td><b>RL</b></td><td>−2</td><td>Right &gt; 0</td><td>Right at child, left at node</td></tr></tbody></table></div>';
+
+const guides = {
+  bst: '<div class="guide-grid"><section><h3>Follow and reconnect the links</h3>' +
+    '<p>A linked BST stores one key and two child pointers in each node. Every key in the left subtree is smaller and every key in the right subtree is larger. An empty link holds <code>nullptr</code>.</p>' +
+    '<ol><li><b>Insert or search.</b> Compare at the root and follow one child per comparison. Search returns a pointer on a match. Insertion allocates a leaf at an empty link. A duplicate insertion returns the existing node.</li>' +
+    '<li><b>Delete a leaf.</b> Free it and return <code>nullptr</code> to its parent.</li>' +
+    '<li><b>Delete a one-child node.</b> Save the child pointer, free the target, then return that child. Its entire subtree stays attached.</li>' +
+    '<li><b>Delete a two-child node.</b> Copy the smallest key from the right subtree into the target. Delete the original successor, reconnecting its right child if it has one.</li></ol>' +
+    '<p class="example-note"><code>root = deleteNode(root, key, kind);</code> lets deletion replace the root. Recursive calls use the same assignment on each child link.</p></section>' +
+    '<section><h3>Four traversals of the sample BST</h3><p>Insert <code>50 30 70 20 40 60 80</code>. “Visit” means execute the line that prints the current key.</p>' +
+    '<div class="table-wrap"><table><thead><tr><th>Traversal</th><th>Visit rule</th><th>Output</th></tr></thead><tbody>' +
+    '<tr><td>In-order</td><td>Left, node, right</td><td><code>20 30 40 50 60 70 80</code></td></tr>' +
+    '<tr><td>Pre-order</td><td>Node, left, right</td><td><code>50 30 20 40 70 60 80</code></td></tr>' +
+    '<tr><td>Post-order</td><td>Left, right, node</td><td><code>20 40 30 60 80 70 50</code></td></tr>' +
+    '<tr><td>Level-order</td><td>Queue, level by level</td><td><code>50 30 70 20 40 60 80</code></td></tr></tbody></table></div>' +
+    '<p><b>Cost.</b> Search, insert and delete take O(h) time for tree height h. A chain of n nodes has h = n. Traversals take O(n) time. Recursive traversal uses O(h) stack space. Level-order uses O(w) queue space for maximum level width w.</p></section></div>',
+  insert: '<div class="guide-grid"><section><h3>Insert a leaf, then check its ancestors</h3>' +
+    '<ol><li><b>Find the empty link.</b> Use the BST comparisons. A new leaf starts at height 1, and a null child has height 0.</li>' +
+    '<li><b>Update on return.</b> Each ancestor sets <code>height = 1 + max(leftHeight, rightHeight)</code>. Compute <code>BF = leftHeight − rightHeight</code>.</li>' +
+    '<li><b>Choose a rotation.</b> A factor of −1, 0 or +1 is balanced. At the first unbalanced ancestor, inspect its heavier child and apply the table.</li>' +
+    '<li><b>Return the promoted node.</b> Reconnect it to its parent. A rotation preserves the in-order sequence. The middle subtree moves to the old root, and both cached heights are refreshed.</li></ol>' +
+    '<p class="example-note"><b>Trace LR with 30, 10, 20.</b> Key 20 goes right of 10. Node 30 reaches BF +2 while 10 has BF −1. Rotate left at 10, then right at 30. The root is 20 with children 10 and 30.</p></section>' +
+    '<section><h3>Choose the rotation</h3>'+rotationTable+
+    '<p>LL and RR use one rotation. LR and RL use two. The diagram shows heights from the current links. The C++ code refreshes stored heights as recursive calls return. The case name describes the heavy path from the unbalanced node. For example, LL is repaired by rotating right.</p>' +
+    '<p><b>Cost.</b> The AVL height is O(log n). Insertion follows one path and repairs at most one unbalanced location, using one or two O(1) rotations. The recursive stack uses O(log n) space.</p></section></div>',
+  remove: '<div class="guide-grid"><section><h3>Delete the key and repair the return path</h3>' +
+    '<ol><li><b>Find the target.</b> Compare the key at each node. An empty link ends a missing-key search.</li>' +
+    '<li><b>Perform BST deletion.</b> A leaf returns null. A one-child node returns its child. For two children, copy the in-order successor and delete it from its original location.</li>' +
+    '<li><b>Walk back up.</b> Start at the parent of the physically removed node. Update its height and subtract right height from left height.</li>' +
+    '<li><b>Rebalance when |BF| = 2.</b> Inspect the heavier child’s BF. Zero calls for a single rotation. Opposite signs call for a double rotation.</li>' +
+    '<li><b>Continue to the root.</b> A repaired subtree can get shorter, so a higher ancestor may also need a rotation. Each recursive return reconnects the new subtree root.</li></ol>' +
+    '<p class="example-note"><b>Try the cascade.</b> Choose “Delete 12 · rebalance at two ancestors.” After 12 is removed, a right rotation repairs 11, then another right rotation repairs 8.</p></section>' +
+    '<section><h3>Worked example · delete 70</h3><p>The starting root is 50. Its children are 30 and 70, and 30 has a right child 40.</p>' +
+    '<ol><li>Follow the right link of 50 and remove leaf 70. At 50, left height is 2 and right height is 0, so BF is +2.</li>' +
+    '<li>Node 30 leans right with BF −1. This gives the LR case. Rotate left at 30 to place 40 directly below 50.</li>' +
+    '<li>Rotate right at 50. The new root is 40, with 30 on the left and 50 on the right. Each leaf has height 1 and the root has height 2 and BF 0.</li></ol>' +
+    rotationTable+'<p><b>Cost.</b> Search and repair use O(log n) time and O(log n) stack space. Each rotation takes O(1) time. The diagram shows heights from the current links. The C++ code refreshes stored heights on return.</p></section></div>'
+};
+
+const $ = id => document.getElementById(id);
+const source = JSON.parse($("cpp-data").textContent);
+const cppLines = source.text.trimEnd().split("\n");
+const svgNS = "http://www.w3.org/2000/svg";
+function el(name, props={}, txt) {
+  const n = document.createElementNS(svgNS, name);
+  for (const [key,value] of Object.entries(props)) n.setAttribute(key, value);
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+function textTo(e, value) { e.textContent = value; }
+function option(value, label) { const n = document.createElement("option"); n.value=value; n.textContent=label; return n; }
+
+function syntaxInto(node, line) {
+  const parts = line.split(/(\/\/.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:if|else|while|for|return|int|void|bool|const|enum|class|struct|explicit|new|delete|std|nullptr|true|false|Node|TreeKind|BST|AVL|\d+)\b)/g);
+  parts.forEach((part,i) => {
+    if (!(i%2)) { node.append(document.createTextNode(part)); return; }
+    const s = document.createElement("span");
+    s.className = part.startsWith("//") ? "tok-comment" : /^["']/.test(part) ? "tok-str" : /^(?:\d+|nullptr|true|false)$/.test(part) ? "tok-lit" : "tok-key";
+    s.textContent = part; node.append(s);
+  });
+}
+function sourceLine(i, hot, forSnippet) {
+  const row = document.createElement("div"); row.className="source-line" + (hot ? " hot" : "");
+  const num = document.createElement("span"); num.className="number"; num.textContent=i+1; num.setAttribute("aria-hidden","true");
+  const code = document.createElement("code");
+  let line = cppLines[i];
+  if (forSnippet) {
+    line = line.replace(/\s+\/\/.*$/, "");
+    if (line.startsWith("    ")) line=line.slice(4);
   }
-  return m;
-}`,hins),V('Extract-min (sift down)',null,hext)]}];
-T[12].v[1].c=T[12].v[0].c;
-/* ---- UI ---- */
-const kw=/\b(int|void|if|else|while|for|return|struct|const|new|delete|bool|true|break|queue|list|vector|Node|nullptr)\b/g;
-const hl=s=>{const i=s.indexOf('//'),b=i>=0?s.slice(0,i):s;return esc(b).replace(kw,'<span class=k>$1</span>')+(i>=0?`<span class=cm>${esc(s.slice(i))}</span>`:'')};
-function halt(){clearTimeout(tm);tm=null;$('pp').textContent='▶ Play'}
-function show(){const f=F[step];$('stage').innerHTML=f.h;$('title').textContent=f.t;$('detail').textContent=f.d;$('cnt').textContent='STEP '+(step+1)+' / '+F.length;$('sl').value=step+1;
-document.querySelectorAll('.ln.hot').forEach(e=>e.classList.remove('hot'));const e=$('l'+f.l);if(e){e.classList.add('hot');const c=$('code');c.scrollTop=Math.max(0,e.offsetTop-c.clientHeight/3)}
-$('pv').disabled=$('rs').disabled=step==0;$('nx').disabled=step==F.length-1;if(tm===null)$('pp').textContent=step==F.length-1?'↺ Replay':'▶ Play'}
-const go=n=>{step=Math.max(0,Math.min(F.length-1,n));show()};
-function tick(){tm=setTimeout(()=>{tm=null;go(step+1);if(step<F.length-1)tick();else halt(),show()},+$('sp').value);$('pp').textContent='❚❚ Pause'}
-function load(){halt();const v=T[ti].v[vi];F=[];v.g();step=0;$('code').innerHTML=v.c.map((s,i)=>`<div class=ln id=l${i}><i>${i+1}</i><code>${hl(s)}</code></div>`).join('');$('cx').textContent=T[ti].cx;$('sl').max=F.length;$('code').scrollTop=0;show()}
-function pickTopic(i){ti=i;vi=0;document.querySelectorAll('#chips button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i));$('vsel').replaceChildren(...T[i].v.map((v,j)=>{const o=document.createElement('option');o.value=j;o.textContent=v.n;return o}));load()}
-$('chips').replaceChildren(...T.map((t,i)=>{const b=document.createElement('button');b.textContent=t.n;b.onclick=()=>pickTopic(i);return b}));
-$('vsel').onchange=()=>{vi=+$('vsel').value;load()};
-$('nx').onclick=()=>{halt();go(step+1)};$('pv').onclick=()=>{halt();go(step-1)};$('rs').onclick=()=>{halt();go(0)};
-$('pp').onclick=()=>{if(tm!==null){halt();return}if(step==F.length-1)go(0);tick()};
-$('sl').oninput=()=>{halt();go(+$('sl').value-1)};
-pickTopic(0);
-</script></body></html>
+  syntaxInto(code, line || " "); row.append(num,code); return row;
+}
+function codeIndex(f) {
+  const [lo, hi] = source.ranges[f.fn];
+  if (!f.mark) return lo;
+  for (let i=lo; i<=hi; i++) if (cppLines[i].includes(f.mark)) return i;
+  throw new Error("Unmapped C++ line in " + f.fn + ": " + f.mark);
+}
+function showSnippet(f) {
+  const [lo,hi] = source.ranges[f.fn], index = codeIndex(f);
+  const start = Math.max(lo, Math.min(index-2,hi-4)), end = Math.min(hi, start+4);
+  $("fn-name").textContent=f.fn+"()";
+  const rows = [];
+  for(let i=start;i<=end;i++) rows.push(sourceLine(i,i===index,true));
+  $("snippet").replaceChildren(...rows);
+}
+function showSource(fn, active=-1) {
+  const [lo,hi] = fn==="all" ? [0,cppLines.length-1] : source.ranges[fn];
+  $("read-fn").value=fn; $("read-note").textContent=functionNotes[fn];
+  const rows=[]; for(let i=lo;i<=hi;i++) rows.push(sourceLine(i,i===active,false));
+  $("source-code").replaceChildren(...rows);
+  const scroller = document.querySelector(".source-scroll");
+  scroller.scrollTop=0; scroller.scrollLeft=0;
+  if(active>=0) {
+    const selected=$("source-code").querySelector(".hot");
+    if(selected && scroller.clientHeight>0) scroller.scrollTop=Math.max(0, selected.getBoundingClientRect().top-scroller.getBoundingClientRect().top-scroller.clientHeight/2);
+  }
+}
+
+function arrange(node) {
+  if (!node) return [];
+  const left=arrange(node.left), right=arrange(node.right);
+  let gap=70;
+  if (left.length && right.length) {
+    const lMax=[],rMin=[];
+    for (const p of left) lMax[p.d]=Math.max(lMax[p.d] ?? -Infinity,p.x);
+    for (const p of right) rMin[p.d]=Math.min(rMin[p.d] ?? Infinity,p.x);
+    for(let d=0;d<Math.min(lMax.length,rMin.length);d++)
+      gap=Math.max(gap,(lMax[d]-rMin[d]+100)/2);
+  }
+  const result=[{id:node.id, key:node.key, height:node.height, balance:node.balance,
+    left:node.left?.key ?? null, right:node.right?.key ?? null, x:0,d:0,parent:null}];
+  for(const [sub,sign] of [[left,-1],[right,1]])
+    for(const p of sub) result.push({...p,x:p.x+gap*sign,d:p.d+1,parent:p.parent===null ? node.id : p.parent});
+  return result;
+}
+function traceBounds(layouts) {
+  let min=0,max=0,depth=0;
+  for(const positions of layouts) for(const p of positions){min=Math.min(min,p.x);max=Math.max(max,p.x);depth=Math.max(depth,p.d);}
+  return {min,max,depth};
+}
+
+let group="bst", presetIndex=0, spec=null, frames=[], layouts=[], bounds={}, step=0;
+let timer=null, animation=0, lastPaint=new Map(), lastStageWidth=0;
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const tabs=[...document.querySelectorAll(".tabs button")];
+const svg=$("tree-svg");
+function tokenRow(where, values) {
+  const node=$(where);
+  if(!values.length) { const v=document.createElement("b"); v.className="blank";v.textContent="—";node.replaceChildren(v);return; }
+  node.replaceChildren(...values.map(k=>{const b=document.createElement("b");b.textContent=k;return b;}));
+}
+
+function drawTree(animate) {
+  cancelAnimationFrame(animation);
+  const f=frames[step], list=layouts[step], isAVL=labGroups[group].avl;
+  const width=$("scene-scroll").clientWidth, small=width<435, radius=small ? 18 : 21, pad=small ? 42 : 56;
+  const span=bounds.max-bounds.min;
+  const w=Math.max(width,Math.ceil(span*(small ? .70 : .88)+2*pad));
+  const scale=Math.min(1.36,(w-2*pad)/Math.max(1,span));
+  const stepY=isAVL ? (small?78:83) : (small?65:71);
+  const foot=isAVL?49:29;
+  const floor=small ? 209 : 241;
+  const viewHeight=Math.max(floor,46+bounds.depth*stepY+foot);
+  const firstY=41+(viewHeight-(41+bounds.depth*stepY+foot))/2;
+  const shift=(w-(bounds.min+bounds.max)*scale)/2;
+  const target=new Map(list.map(p=>[p.id,{...p,x:shift+p.x*scale,y:firstY+p.d*stepY,alpha:1}]));
+  svg.setAttribute("viewBox","0 0 "+w+" "+viewHeight);
+  svg.setAttribute("width",w);svg.setAttribute("height",viewHeight);
+  const desc=list.length ? list.map(p=>p.key+" has left child "+(p.left??"empty")+" and right child "+(p.right??"empty")+(isAVL?", height "+p.height+", balance "+signed(p.balance):"")).join(". ")+"." : "The root link is empty.";
+  svg.replaceChildren(el("title",{id:"tree-title"},f.title),el("desc",{id:"tree-desc"},desc));
+  const edgeLayer=el("g"), nodeLayer=el("g"); svg.append(edgeLayer,nodeLayer);
+  if(!list.length){
+    const empty=el("g");empty.append(el("rect",{x:w/2-38,y:viewHeight/2-17,width:76,height:34,rx:9,fill:"#fffdf5",stroke:"#789280","stroke-dasharray":"5 4"}),el("text",{x:w/2,y:viewHeight/2+5,"text-anchor":"middle",fill:"#455f4e","font-family":"Consolas,monospace","font-size":14},"nullptr"));
+    svg.append(empty);
+  }
+  const prior=lastPaint;
+  const combined=new Map(target);
+  if(animate) for(const [id,p] of prior) if(!combined.has(id)) combined.set(id,{...p,alpha:0});
+  const edgeElements=[], nodeElements=[];
+  const seen=new Set(f.visited);
+  for(const p of list){
+    if(p.parent===null) continue;
+    const isPair=(p.id===f.primary && p.parent===f.related) || (p.id===f.related && p.parent===f.primary);
+    const line=el("line",{stroke:isPair?"#997038":"#89a091","stroke-width":isPair?3:2.5,"stroke-linecap":"round"});
+    edgeLayer.append(line);edgeElements.push([p.id,p.parent,line]);
+  }
+  for(const [id,p] of combined){
+    const focused=id===f.primary, related=id===f.related;
+    const g=el("g"); g.append(el("title",{}, "Key "+p.key+(isAVL?" · height "+p.height+" · BF "+signed(p.balance):"")));
+    if(focused) g.append(el("circle",{r:radius+4,fill:"none",stroke:"#286d55","stroke-width":1.25}));
+    if(related) g.append(el("circle",{r:radius+4,fill:"none",stroke:"#a6652d","stroke-width":1.6,"stroke-dasharray":"3 3"}));
+    g.append(el("circle",{r:radius,fill:focused?"#185c49":related?"#fae8c8":seen.has(id)?"#dcE9d9":"#fffef7",stroke:focused?"#185c49":related?"#ab722d":"#849c88","stroke-width":1.7}));
+    g.append(el("text",{y:1,"text-anchor":"middle","dominant-baseline":"middle",fill:focused?"#fffef4":"#203e2d","font-size":String(p.key).length>3?13:small?16:18,"font-weight":650,"font-family":"Consolas, monospace"},p.key));
+    if(target.has(id) && p.parent===null) g.append(el("text",{y:-radius-10,"text-anchor":"middle","font-family":"Arial,sans-serif","font-weight":650,"font-size":10.5,fill:"#506e57"},"root"));
+    if(isAVL){
+      const bad=Math.abs(p.balance)>1;
+      g.append(el("rect",{x:-32,y:radius+4,width:64,height:15,rx:5,fill:bad?"#fae3c1":"#eff4e8",stroke:bad?"#dbc59d":"none"}));
+      g.append(el("text",{y:radius+15,"text-anchor":"middle",fill:bad?"#764019":"#35543e","font-family":"Consolas,monospace","font-size":10.5,"font-weight":bad?700:500},"h"+p.height+" · BF"+signed(p.balance)));
+    }
+    nodeLayer.append(g);nodeElements.push([id,g]);
+  }
+  const start=new Map();
+  for(const [id,p] of combined){
+    const old=prior.get(id);
+    if(old) start.set(id,old);
+    else {
+      const anchor=prior.get(p.parent)||target.get(p.parent)||p;
+      start.set(id,{...p,x:anchor.x,y:anchor.y,alpha:0});
+    }
+  }
+  function paint(t){
+    const coords=new Map();
+    for(const [id,p] of combined){
+      const a=start.get(id);
+      coords.set(id,{...p,x:a.x+(p.x-a.x)*t,y:a.y+(p.y-a.y)*t,alpha:a.alpha+(p.alpha-a.alpha)*t});
+    }
+    for(const [child,parent,line] of edgeElements){
+      const a=coords.get(parent),b=coords.get(child);
+      line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);
+      line.setAttribute("opacity",Math.min(a.alpha,b.alpha));
+    }
+    for(const [id,g] of nodeElements){
+      const p=coords.get(id);
+      g.setAttribute("transform","translate("+p.x+" "+p.y+")");g.setAttribute("opacity",p.alpha);
+      if(t===1 && !target.has(id)) g.remove();
+    }
+    lastPaint=t===1?target:coords;
+  }
+  if(!animate || reduced.matches) {paint(1);return;}
+  const began=performance.now();
+  function tick(now){const t=Math.min(1,(now-began)/420);paint(1-Math.pow(1-t,3));if(t<1)animation=requestAnimationFrame(tick);}
+  paint(0);animation=requestAnimationFrame(tick);
+}
+
+function syncPlay() {
+  const active=timer!==null;
+  $("play-label").textContent=active ? "Pause" : step===frames.length-1 ? "Replay" : "Play";
+  $("play-icon").textContent=active ? "Ⅱ" : "▶︎";
+  $("play").setAttribute("aria-label",active ? "Pause animation" : step===frames.length-1 ? "Replay animation" : "Play animation");
+}
+function halt(){if(timer!==null)clearTimeout(timer);timer=null;syncPlay();}
+function display(animate=true){
+  const f=frames[step];
+  $("step-slider").value=step+1;$("step-slider").setAttribute("aria-valuetext","Step "+(step+1)+" of "+frames.length);
+  $("step-counter").textContent="Step "+String(step+1).padStart(2,"0")+" / "+String(frames.length).padStart(2,"0");
+  $("stage").textContent=f.stage;$("step-title").textContent=f.title;$("step-detail").textContent=f.detail;
+  $("mobile-step").textContent="Step "+(step+1)+" / "+frames.length+" · "+f.title;
+  $("prev").disabled=step===0;$("restart").disabled=step===0;$("next").disabled=step===frames.length-1;
+  $("trail-label").textContent=f.trailLabel;tokenRow("trail",f.trail);
+  $("queue-row").hidden=spec[2]!=="levelorder";tokenRow("queue",f.queue);
+  $("height-legend").hidden=!labGroups[group].avl;
+  drawTree(animate);showSnippet(f);syncPlay();
+}
+function go(n,animate=true){step=Math.max(0,Math.min(frames.length-1,n));display(animate);}
+function clock(){
+  timer=setTimeout(()=>{
+    timer=null;
+    if(step<frames.length-1) go(step+1);
+    if(step<frames.length-1) clock();
+    else syncPlay();
+  }, Number($("speed").value));
+  syncPlay();
+}
+function togglePlay(){
+  if(timer!==null){halt();return;}
+  if(step===frames.length-1) go(0,false);
+  clock();
+}
+function loadSpec(data) {
+  halt();spec=data;
+  const [,initial,op,values]=data;
+  frames=new Trace(labGroups[group].avl,initial,op,values).frames;
+  layouts=frames.map(f=>arrange(f.root));bounds=traceBounds(layouts);lastPaint=new Map();
+  $("seed-summary").textContent=initial.length ? initial.join("  ") : "Empty tree";
+  $("step-slider").max=frames.length;
+  $("scene-scroll").scrollTop=0;$("scene-scroll").scrollLeft=0;
+  go(0,false);
+}
+function setupForm(){
+  const options=group==="bst" ? [["search","Search"],["insert","Insert"],["delete","Delete"],...Object.entries(traversalNames)] : group==="insert" ? [["insert","Insert"]] : [["delete","Delete"]];
+  $("operation").replaceChildren(...options.map(v=>option(...v)));
+  $("operation").value=spec[2];$("seed").value=spec[1].join(", ");$("target").value=spec[3].join(", ");
+  refreshTarget();$("form-error").hidden=true;
+}
+function refreshTarget(){
+  const op=$("operation").value;
+  $("target-label").hidden=op in traversalNames;$("target-text").textContent=op==="insert"?"Keys to insert":"Key";
+}
+function setGroup(name){
+  group=name;presetIndex=0;
+  tabs.forEach(t=>{const active=t.dataset.group===name;t.setAttribute("aria-selected",active);t.tabIndex=active?0:-1;});
+  $("workbench").setAttribute("aria-labelledby","tab-"+name);
+  $("preset").replaceChildren(...labGroups[group].presets.map((p,i)=>option(i,p[0])));
+  $("guide-topic").textContent=labGroups[group].name;$("guide-body").innerHTML=guides[group];
+  $("custom").hidden=true;$("edit").setAttribute("aria-expanded","false");
+  loadSpec(labGroups[group].presets[0]);setupForm();
+}
+
+function parseValues(text, allowEmpty){
+  const trimmed=text.trim();
+  if(!trimmed){if(allowEmpty)return [];throw new Error("Enter a key for this operation.");}
+  const tokens=trimmed.split(/[\s,]+/);
+  if(tokens.some(t=>!/^[-+]?\d+$/.test(t)))throw new Error("Use whole numbers separated by commas or spaces.");
+  const vals=tokens.map(Number);
+  if(vals.some(v=>Math.abs(v)>999))throw new Error("Use integers between −999 and 999.");
+  return vals;
+}
+$("custom").addEventListener("submit",e=>{
+  e.preventDefault();
+  try{
+    const op=$("operation").value, initial=parseValues($("seed").value,true);
+    const values=op in traversalNames?[]:parseValues($("target").value,false);
+    if(op!=="insert" && !(op in traversalNames) && values.length!==1) throw new Error("Enter exactly one target key.");
+    if(initial.length>40 || values.length>15)throw new Error("Use at most 40 starting entries and 15 target entries.");
+    if(new Set(initial.concat(op==="insert"?values:[])).size>15) throw new Error("Use at most 15 distinct keys so the tree stays readable.");
+    let customOption=$("preset").querySelector('option[value="custom"]');
+    if(!customOption){customOption=option("custom","Custom example");$("preset").append(customOption);}
+    $("preset").value="custom";presetIndex="custom";
+    loadSpec(["Custom example",initial,op,values]);$("form-error").hidden=true;
+    $("custom").hidden=true;$("edit").setAttribute("aria-expanded","false");$("edit").focus();
+  }catch(err){$("form-error").textContent=err.message;$("form-error").hidden=false;}
+});
+$("operation").addEventListener("change",refreshTarget);
+$("edit").addEventListener("click",()=>{
+  const open=$("custom").hidden;$("custom").hidden=!open;$("edit").setAttribute("aria-expanded",String(open));halt();
+  if(open){setupForm();$("seed").focus();}
+});
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>setGroup(t.dataset.group));
+  t.addEventListener("keydown",e=>{
+    const j=e.key==="ArrowRight"?(i+1)%3:e.key==="ArrowLeft"?(i+2)%3:e.key==="Home"?0:e.key==="End"?2:-1;
+    if(j>=0){e.preventDefault();tabs[j].focus();setGroup(tabs[j].dataset.group);}
+  });
+});
+$("preset").addEventListener("change",()=>{
+  if($("preset").value==="custom")return;
+  const customOption=$("preset").querySelector('option[value="custom"]');if(customOption)customOption.remove();
+  presetIndex=Number($("preset").value);loadSpec(labGroups[group].presets[presetIndex]);setupForm();
+});
+$("next").addEventListener("click",()=>{halt();go(step+1);});
+$("prev").addEventListener("click",()=>{halt();go(step-1);});
+$("restart").addEventListener("click",()=>{halt();go(0);});
+$("play").addEventListener("click",togglePlay);
+$("speed").addEventListener("change",()=>{if(timer!==null){halt();clock();}});
+$("step-slider").addEventListener("input",()=>{halt();go(Number($("step-slider").value)-1);});
+$("open-fn").addEventListener("click",()=>{
+  halt();$("reader").open=true;showSource(frames[step].fn,codeIndex(frames[step]));$("reader").scrollIntoView({block:"start"});
+});
+$("read-fn").replaceChildren(option("all","Complete program"),...Object.keys(source.ranges).map(fn=>option(fn,fn==="Node"?"struct Node":fn+"()")));
+$("read-fn").addEventListener("change",()=>showSource($("read-fn").value));
+$("download").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([source.text],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="BST_AVL.cpp";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+});
+showSource("all");
+setGroup("bst");
+new ResizeObserver(()=>{
+  const width=$("scene-scroll").clientWidth;
+  if(width && width!==lastStageWidth && frames.length){lastStageWidth=width;drawTree(false);}
+}).observe($("scene-scroll"));
+
+</script>
+</body>
+</html>
