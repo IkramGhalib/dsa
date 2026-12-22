@@ -246,6 +246,374 @@ td:first-child,th:first-child{padding-left:7px}
     </details>
   </section>
   <noscript>This animation uses JavaScript. Enable it in your browser to step through the tree.</noscript>
+
+<style>
+/* Additional DSA lab modules */
+.extra-lab{margin:34px 0 50px;border-top:1px solid #bdcbbf;padding-top:22px}
+.extra-lab>h2{font:500 33px/1.15 var(--serif);margin-bottom:6px}
+.extra-lab>.intro{color:var(--muted);margin-bottom:16px}
+.extra-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid #bdcbbf;margin-bottom:16px}
+.extra-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:9px 13px}
+.extra-tabs button[aria-selected=true]{border-bottom-color:var(--green);color:var(--green)}
+.extra-panel{display:none}.extra-panel.active{display:block}
+.extra-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);gap:16px}
+.extra-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:15px;min-width:0}
+.extra-card h3{font:500 23px var(--serif);margin-bottom:8px}
+.extra-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.extra-controls button{font-size:13px}.extra-controls select{font-size:13px}
+.extra-viz{background:#f5f7ef;border:1px solid #e3e7dd;border-radius:9px;min-height:280px;overflow:auto;display:flex;align-items:center;justify-content:center}
+.extra-viz svg{display:block;max-width:100%;height:auto}
+.extra-status{font-size:14px;color:#3e5149;min-height:48px;margin-top:10px}
+.extra-code{background:#16372e;color:#edf4e8;border-radius:8px;padding:13px;overflow:auto;font:12px/1.65 var(--mono);white-space:pre}
+.extra-legend{font-size:12px;color:var(--muted);margin-top:7px}
+.hash-cells{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:20px}
+.hash-cell{width:75px;min-height:76px;border:1px solid #aebdaf;background:#fffefa;border-radius:8px;display:grid;place-items:center;gap:2px}
+.hash-cell.current{background:#fff0d8;border:2px solid #aa5b20}
+.hash-cell.filled{background:#e6efe2}
+.hash-cell small{font:11px var(--mono);color:var(--muted)}
+.hash-cell b{font:600 18px var(--mono)}
+.heap-array{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:8px}
+.heap-array span{border:1px solid #b8c8b8;border-radius:6px;background:#e9efe4;padding:7px 10px;font:13px var(--mono)}
+@media(max-width:760px){.extra-layout{grid-template-columns:1fr}.extra-viz{min-height:240px}}
+</style>
+
+<section class="extra-lab" id="additional-lab">
+  <h2>Graph traversal &amp; data structures</h2>
+  <p class="intro">Interactive, step-by-step implementations of BFS, DFS, Hash Tables and Heaps. Select a topic, then use Play or Next to follow the algorithm.</p>
+  <p class="extra-status"><b>How to run the C++ examples:</b> Copy the code for the selected topic into a separate <code>.cpp</code> file. Compile with <code>g++ -std=c++17 filename.cpp -o program</code>, then run <code>./program</code> (or <code>program.exe</code> on Windows). Each example has its own <code>main()</code>, so compile them separately.</p>
+  <nav class="extra-tabs" aria-label="Additional data structure topics">
+    <button type="button" data-extra="bfs" aria-selected="true">BFS traversal</button>
+    <button type="button" data-extra="dfs" aria-selected="false">DFS traversal</button>
+    <button type="button" data-extra="hash" aria-selected="false">Hash table</button>
+    <button type="button" data-extra="heap" aria-selected="false">Min / Max heap</button>
+  </nav>
+
+  <section class="extra-panel active" id="extra-bfs">
+    <div class="extra-layout">
+      <div class="extra-card">
+        <h3>Breadth-First Search</h3>
+        <p>Visits vertices level by level. BFS uses a FIFO queue and marks each vertex when it is discovered.</p>
+        <div class="extra-controls"><button class="primary" id="bfs-play">▶ Play</button><button id="bfs-prev">Previous</button><button id="bfs-next">Next</button><button id="bfs-reset">Reset</button></div>
+        <div class="extra-viz"><svg id="bfs-svg" viewBox="0 0 620 300" role="img" aria-label="BFS graph animation"></svg></div>
+        <p class="extra-status" id="bfs-status" aria-live="polite"></p>
+        <div class="extra-legend">Orange: current vertex · Green: discovered/visited · Blue: not yet discovered</div>
+      </div>
+      <div class="extra-card"><h3>C++17 implementation</h3><pre class="extra-code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void BFS(const vector&lt;vector&lt;int&gt;&gt;&amp; graph, int start) {
+    vector&lt;bool&gt; visited(graph.size(), false);
+    queue&lt;int&gt; q;
+
+    visited[start] = true;
+    q.push(start);
+
+    while (!q.empty()) {
+        int vertex = q.front();
+        q.pop();
+        cout &lt;&lt; vertex &lt;&lt; " ";
+
+        for (int neighbor : graph[vertex]) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                q.push(neighbor);
+            }
+        }
+    }
+}
+
+int main() {
+    // Undirected graph: vertices 0 to 5
+    vector&lt;vector&lt;int&gt;&gt; graph = {
+        {1, 2}, {0, 3, 4}, {0, 5},
+        {1}, {1, 5}, {2, 4}
+    };
+
+    BFS(graph, 0);
+    return 0;
+}</pre>
+        <p><b>Explanation:</b> The adjacency list stores the neighbours of each vertex. A FIFO queue keeps vertices in discovery order. Mark a vertex visited when it is enqueued—not when it is removed—so it cannot enter the queue more than once. Each vertex is processed and each edge is examined at most a constant number of times.</p>
+        <p class="extra-status"><b>Expected output:</b> <code>0 1 2 3 4 5</code> (with this adjacency-list order). <b>Complexity:</b> O(V + E) time and O(V) auxiliary space. BFS gives shortest paths in an unweighted graph.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="extra-panel" id="extra-dfs">
+    <div class="extra-layout">
+      <div class="extra-card">
+        <h3>Depth-First Search</h3>
+        <p>Explores one branch as far as possible before backtracking. This version uses recursion (the program call stack).</p>
+        <div class="extra-controls"><button class="primary" id="dfs-play">▶ Play</button><button id="dfs-prev">Previous</button><button id="dfs-next">Next</button><button id="dfs-reset">Reset</button></div>
+        <div class="extra-viz"><svg id="dfs-svg" viewBox="0 0 620 300" role="img" aria-label="DFS graph animation"></svg></div>
+        <p class="extra-status" id="dfs-status" aria-live="polite"></p>
+        <div class="extra-legend">Orange: current vertex · Green: discovered · Blue: not yet discovered</div>
+      </div>
+      <div class="extra-card"><h3>C++17 implementation</h3><pre class="extra-code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+void DFS(const vector&lt;vector&lt;int&gt;&gt;&amp; graph,
+         int vertex, vector&lt;bool&gt;&amp; visited) {
+    visited[vertex] = true;
+    cout &lt;&lt; vertex &lt;&lt; " ";
+
+    for (int neighbor : graph[vertex]) {
+        if (!visited[neighbor]) {
+            DFS(graph, neighbor, visited);
+        }
+    }
+}
+
+int main() {
+    vector&lt;vector&lt;int&gt;&gt; graph = {
+        {1, 2}, {0, 3, 4}, {0, 5},
+        {1}, {1, 5}, {2, 4}
+    };
+
+    vector&lt;bool&gt; visited(graph.size(), false);
+    DFS(graph, 0, visited);
+    return 0;
+}</pre>
+        <p><b>Explanation:</b> DFS marks and prints the current vertex, then recursively visits each unvisited neighbour. A recursive call pauses the current function; when a branch has no unvisited neighbour, the function returns to its caller. This return process is called backtracking. The visited array prevents cycles from causing infinite recursion.</p>
+        <p class="extra-status"><b>Expected output:</b> <code>0 1 3 4 5 2</code> (with this adjacency-list order). <b>Complexity:</b> O(V + E) time and O(V) space, including the recursion stack.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="extra-panel" id="extra-hash">
+    <div class="extra-layout">
+      <div class="extra-card">
+        <h3>Hash Table — Linear Probing</h3>
+        <p>The hash function maps a key to an array index. If that slot is occupied, linear probing checks the next slot.</p>
+        <div class="extra-controls"><label>Key <input id="hash-key" type="number" value="22" style="width:85px;padding:6px"></label><button class="primary" id="hash-insert">Insert key</button><button id="hash-search">Search key</button><button id="hash-reset">Reset</button></div>
+        <div class="extra-viz" style="display:block"><div class="hash-cells" id="hash-cells"></div></div>
+        <p class="extra-status" id="hash-status" aria-live="polite">Table size is 7. Try inserting keys 10, 20, 15, 7, 22 and 17 to observe collisions.</p>
+      </div>
+      <div class="extra-card"><h3>C++17 implementation — Linear Probing</h3><pre class="extra-code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class HashTable {
+    static const int SIZE = 7;
+    vector&lt;int&gt; table;
+    vector&lt;bool&gt; occupied;
+
+public:
+    HashTable() : table(SIZE, 0), occupied(SIZE, false) {}
+
+    int hashFunction(int key) {
+        return key % SIZE;
+    }
+
+    bool insert(int key) {
+        int start = hashFunction(key);
+
+        for (int i = 0; i &lt; SIZE; i++) {
+            int index = (start + i) % SIZE;
+
+            if (!occupied[index]) {
+                table[index] = key;
+                occupied[index] = true;
+                return true;
+            }
+        }
+        return false; // Table is full
+    }
+
+    int search(int key) {
+        int start = hashFunction(key);
+
+        for (int i = 0; i &lt; SIZE; i++) {
+            int index = (start + i) % SIZE;
+
+            if (!occupied[index])
+                return -1; // Key is not present
+
+            if (table[index] == key)
+                return index;
+        }
+        return -1;
+    }
+
+    void display() {
+        for (int i = 0; i &lt; SIZE; i++) {
+            cout &lt;&lt; i &lt;&lt; ": ";
+            if (occupied[i]) cout &lt;&lt; table[i];
+            else cout &lt;&lt; "EMPTY";
+            cout &lt;&lt; '\\n';
+        }
+    }
+};
+
+int main() {
+    HashTable ht;
+    ht.insert(10);
+    ht.insert(20);
+    ht.insert(15);
+    ht.insert(7);
+    ht.insert(22);
+
+    ht.display();
+    cout &lt;&lt; "22 found at index " &lt;&lt; ht.search(22);
+    return 0;
+}</pre>
+        <p><b>Explanation:</b> The hash function computes <code>key % 7</code> to select an initial index. For example, 10 and 17 both map to index 3, so a collision occurs. Linear probing checks the next index, wrapping to index 0 after index 6. The separate <code>occupied</code> array distinguishes an empty slot from a stored key whose value is zero.</p>
+        <p class="extra-status"><b>Average complexity:</b> O(1) insertion/search when the table is not crowded; worst case O(n). This teaching implementation does not include deletion or resizing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="extra-panel" id="extra-heap">
+    <div class="extra-layout">
+      <div class="extra-card">
+        <h3>Heap — insertion animation</h3>
+        <p>A binary heap is a complete binary tree stored in an array. Select Min Heap or Max Heap, then insert values and observe heapify-up swaps.</p>
+        <div class="extra-controls"><label>Type <select id="heap-type"><option value="min">Min Heap</option><option value="max">Max Heap</option></select></label><label>Value <input id="heap-value" type="number" value="15" style="width:75px;padding:6px"></label><button class="primary" id="heap-insert">Insert</button><button id="heap-next">Next step</button><button id="heap-play">▶ Play</button><button id="heap-reset">Reset</button></div>
+        <div class="extra-viz"><svg id="heap-svg" viewBox="0 0 620 300" role="img" aria-label="Heap tree animation"></svg></div>
+        <div class="heap-array" id="heap-array"></div>
+        <p class="extra-status" id="heap-status" aria-live="polite"></p>
+      </div>
+      <div class="extra-card"><h3>C++17 implementation — Min and Max Heap</h3><pre class="extra-code">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;stdexcept&gt;
+using namespace std;
+
+class BinaryHeap {
+    vector&lt;int&gt; heap;
+    bool isMinHeap;
+
+    bool hasPriority(int child, int parent) {
+        return isMinHeap ? child &lt; parent : child &gt; parent;
+    }
+
+public:
+    BinaryHeap(bool minHeap) : isMinHeap(minHeap) {}
+
+    void insert(int value) {
+        heap.push_back(value);
+        int index = heap.size() - 1;
+
+        // Move the new value upward until heap order is restored
+        while (index &gt; 0) {
+            int parent = (index - 1) / 2;
+
+            if (!hasPriority(heap[index], heap[parent]))
+                break;
+
+            swap(heap[index], heap[parent]);
+            index = parent;
+        }
+    }
+
+    void display() {
+        for (int value : heap)
+            cout &lt;&lt; value &lt;&lt; " ";
+        cout &lt;&lt; '\\n';
+    }
+
+    int top() {
+        if (heap.empty()) throw runtime_error("Heap is empty");
+        return heap[0];
+    }
+};
+
+int main() {
+    BinaryHeap minHeap(true);
+    BinaryHeap maxHeap(false);
+
+    int values[] = {20, 10, 30, 5, 15};
+    for (int value : values) {
+        minHeap.insert(value);
+        maxHeap.insert(value);
+    }
+
+    cout &lt;&lt; "Min Heap array: ";
+    minHeap.display();
+    cout &lt;&lt; "Minimum value: " &lt;&lt; minHeap.top() &lt;&lt; '\\n';
+
+    cout &lt;&lt; "Max Heap array: ";
+    maxHeap.display();
+    cout &lt;&lt; "Maximum value: " &lt;&lt; maxHeap.top() &lt;&lt; '\\n';
+    return 0;
+}</pre>
+        <p><b>Explanation:</b> A heap is a complete binary tree represented compactly in an array. For an element at index <code>i</code>, its parent is <code>(i - 1) / 2</code>, its left child is <code>2*i + 1</code>, and its right child is <code>2*i + 2</code>. In a Min Heap, each parent is less than or equal to its children; in a Max Heap, each parent is greater than or equal to its children. Insertion appends the value at the end and repeatedly swaps it with its parent while the heap rule is violated.</p>
+        <p class="extra-status"><b>Complexity:</b> Insert O(log n), read root O(1), remove root O(log n), and build heap O(n). This example demonstrates insertion and root access; removal is not implemented here.</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ document.querySelectorAll("[data-extra]").forEach(btn=>btn.addEventListener("click",()=>{
+   document.querySelectorAll("[data-extra]").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));
+   document.querySelectorAll(".extra-panel").forEach(p=>p.classList.toggle("active",p.id==="extra-"+btn.dataset.extra));
+ }));
+ const nodes={A:[310,38],B:[170,112],C:[450,112],D:[80,220],E:[245,220],F:[375,220],G:[540,220]};
+ const edges=[["A","B"],["A","C"],["B","D"],["B","E"],["C","F"],["C","G"],["E","F"]];
+ const graph={A:["B","C"],B:["A","D","E"],C:["A","F","G"],D:["B"],E:["B","F"],F:["C","E"],G:["C"]};
+ function traversal(kind){
+   const frames=[],seen=new Set(),order=[],queue=[];
+   if(kind==="bfs"){
+     seen.add("A");queue.push("A");
+     while(queue.length){const cur=queue.shift();order.push(cur);frames.push({cur,seen:[...seen],queue:[...queue],order:[...order],msg:"Dequeue "+cur+". Visit it, then enqueue each undiscovered neighbor."});
+       [...graph[cur]].sort().forEach(n=>{if(!seen.has(n)){seen.add(n);queue.push(n);frames.push({cur,seen:[...seen],queue:[...queue],order:[...order],msg:"Discover "+n+" from "+cur+" and add it to the back of the FIFO queue."});}});
+     }
+   }else{
+     const stack=[];
+     function visit(cur){seen.add(cur);order.push(cur);stack.push(cur);frames.push({cur,seen:[...seen],queue:[...stack],order:[...order],msg:"Visit "+cur+". Follow an unvisited neighbor as deeply as possible."});
+       [...graph[cur]].sort().forEach(n=>{if(!seen.has(n)){visit(n);frames.push({cur,seen:[...seen],queue:[...stack],order:[...order],msg:"Backtrack to "+cur+" after completing the branch."});}});
+       stack.pop();
+     } visit("A");
+   }
+   frames.push({cur:null,seen:[...seen],queue:[],order:[...order],msg:"Traversal complete. Visit order: "+order.join(" → ")+"."});
+   return frames;
+ }
+ const states={bfs:{frames:traversal("bfs"),step:0,timer:null},dfs:{frames:traversal("dfs"),step:0,timer:null}};
+ function drawGraph(kind){
+   const s=states[kind],f=s.frames[s.step],svg=$((kind==="bfs"?"bfs":"dfs")+"-svg");
+   let out="";
+   edges.forEach(([a,b])=>{const [x1,y1]=nodes[a],[x2,y2]=nodes[b];out+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9eafa2" stroke-width="3"/>`;});
+   Object.entries(nodes).forEach(([n,[x,y]])=>{let fill=n===f.cur?"#e7a34f":f.seen.includes(n)?"#a9c9a5":"#c9dce7";out+=`<circle cx="${x}" cy="${y}" r="23" fill="${fill}" stroke="#294b3e" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700" fill="#182b26">${n}</text>`;});
+   svg.innerHTML=out;
+   $(kind+"-status").textContent=`Step ${s.step+1} of ${s.frames.length}. ${f.msg} Queue/active recursion path: [${f.queue.join(", ")}]. Output: ${f.order.join(", ")}.`;
+   ["prev","next"].forEach(x=>$(kind+"-"+x).disabled=(x==="prev"?s.step===0:s.step===s.frames.length-1));
+ }
+ function stop(kind){clearInterval(states[kind].timer);states[kind].timer=null; $(""+kind+"-play").textContent="▶ Play";}
+ function go(kind,step){const s=states[kind];s.step=Math.max(0,Math.min(s.frames.length-1,step));drawGraph(kind);}
+ ["bfs","dfs"].forEach(k=>{
+   drawGraph(k);
+   $(k+"-next").onclick=()=>{stop(k);go(k,states[k].step+1)};
+   $(k+"-prev").onclick=()=>{stop(k);go(k,states[k].step-1)};
+   $(k+"-reset").onclick=()=>{stop(k);go(k,0)};
+   $(k+"-play").onclick=()=>{if(states[k].timer){stop(k);return;} $(k+"-play").textContent="Ⅱ Pause";states[k].timer=setInterval(()=>{if(states[k].step>=states[k].frames.length-1){stop(k);return;}go(k,states[k].step+1)},1100);};
+ });
+ // Hash table
+ const H={size:7,table:Array(7).fill(null),history:[]};
+ function drawHash(high=-1){$("hash-cells").innerHTML=H.table.map((v,i)=>`<div class="hash-cell ${i===high?"current":v!==null?"filled":""}"><small>Index ${i}</small><b>${v===null?"—":v}</b></div>`).join("");}
+ function hashInsert(key){const start=((key%H.size)+H.size)%H.size;for(let j=0;j<H.size;j++){const i=(start+j)%H.size;if(H.table[i]===null){H.table[i]=key;drawHash(i);$("hash-status").textContent=`h(${key}) = ${key} mod 7 = ${start}. ${j?`Collision: checked ${j} occupied slot(s). `:""}Stored ${key} at index ${i}.`;return;} }$("hash-status").textContent="Table is full; insertion failed.";}
+ $("hash-insert").onclick=()=>{const v=Number($("hash-key").value);if(!Number.isInteger(v))return;$("hash-status").textContent="";hashInsert(v);};
+ $("hash-search").onclick=()=>{const key=Number($("hash-key").value),start=((key%7)+7)%7;for(let j=0;j<7;j++){const i=(start+j)%7;if(H.table[i]===null){drawHash(i);$("hash-status").textContent=`Search stopped at empty index ${i}; key ${key} is not present.`;return;}if(H.table[i]===key){drawHash(i);$("hash-status").textContent=`Key ${key} found at index ${i}.`;return;}}$("hash-status").textContent=`Key ${key} not found.`;};
+ $("hash-reset").onclick=()=>{H.table.fill(null);drawHash();$("hash-status").textContent="Hash table cleared.";};drawHash();
+ // Heap
+ let heap=[],heapFrames=[],heapStep=0,heapTimer=null;
+ function makeHeapFrames(value){const a=heap.slice();a.push(value);const fs=[{a:a.slice(),active:a.length-1,msg:`Append ${value} at the next available array position.`}];let i=a.length-1;while(i>0){const p=Math.floor((i-1)/2),min=$("heap-type").value==="min",should=min?a[i]<a[p]:a[i]>a[p];fs.push({a:a.slice(),active:i,other:p,msg:`Compare child ${a[i]} with parent ${a[p]}.`});if(!should)break;[a[i],a[p]]=[a[p],a[i]];fs.push({a:a.slice(),active:p,other:i,msg:`Swap them to restore the ${min?"Min":"Max"} Heap property.`});i=p;}fs.push({a:a.slice(),active:0,msg:"Insertion complete. The heap property is satisfied."});return fs;}
+ function drawHeap(){const f=heapFrames[heapStep];if(!f)return;const a=f.a,svg=$("heap-svg");let out="",pos={};a.forEach((v,i)=>{const level=Math.floor(Math.log2(i+1)),first=2**level-1,offset=i-first;pos[i]=[620*(offset+.5)/(2**level),38+level*92];});a.forEach((v,i)=>{if(i){const p=Math.floor((i-1)/2);out+=`<line x1="${pos[p][0]}" y1="${pos[p][1]}" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="#9eafa2" stroke-width="3"/>`;}});a.forEach((v,i)=>{const [x,y]=pos[i],active=i===f.active||i===f.other;out+=`<circle cx="${x}" cy="${y}" r="23" fill="${active?"#f3c17d":"#a9c9a5"}" stroke="#294b3e" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#182b26">${v}</text>`;});svg.innerHTML=out;$("heap-array").innerHTML=a.map((v,i)=>`<span>[${i}] ${v}</span>`).join("");$("heap-status").textContent=`Step ${heapStep+1}/${heapFrames.length}: ${f.msg}`;$("heap-next").disabled=heapStep>=heapFrames.length-1;}
+ function stopHeap(){clearInterval(heapTimer);heapTimer=null;$("heap-play").textContent="▶ Play";}
+ $("heap-insert").onclick=()=>{stopHeap();const v=Number($("heap-value").value);if(!Number.isInteger(v))return;heapFrames=makeHeapFrames(v);heapStep=0;drawHeap();};
+ $("heap-next").onclick=()=>{if(heapStep<heapFrames.length-1){heapStep++;drawHeap();if(heapStep===heapFrames.length-1)heap=heapFrames[heapStep].a.slice();}};
+ $("heap-play").onclick=()=>{if(heapTimer){stopHeap();return;}if(!heapFrames.length)return;$("heap-play").textContent="Ⅱ Pause";heapTimer=setInterval(()=>{if(heapStep>=heapFrames.length-1){heap=heapFrames[heapStep].a.slice();stopHeap();return;}heapStep++;drawHeap();},850);};
+ $("heap-reset").onclick=()=>{stopHeap();heap=[];heapFrames=[{a:[],active:-1,msg:"Heap is empty. Insert a value to begin."}];heapStep=0;drawHeap();};
+ $("heap-type").onchange=()=>{$("heap-reset").click();};
+ $("heap-reset").click();
+})();
+</script>
+
 </main>
 <script id="cpp-data" type="application/json">{"text": "// Linked binary search trees and AVL trees. Compile with C++17.\n// Each operation returns a possibly different subtree root. Keep that return value.\n#include <algorithm>\n#include <initializer_list>\n#include <iostream>\n#include <queue>\n\nenum class TreeKind { BST, AVL };\n\nstruct Node {\n    int key;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    int height = 1;  // Cached only for AVL operations. A new leaf has height 1.\n\n    explicit Node(int value) : key(value) {}\n};\n\nint height(const Node* root) {\n    return root ? root->height : 0;\n}\n\nint balance(const Node* root) {\n    return root ? height(root->left) - height(root->right) : 0;\n}\n\nvoid updateHeight(Node* root) {\n    root->height = 1 + std::max(height(root->left), height(root->right));\n}\n\nNode* rotateRight(Node* root) {\n    Node* promoted = root->left;\n    Node* middle = promoted->right;\n    root->left = middle;\n    promoted->right = root;\n    updateHeight(root);      // The old root moved down.\n    updateHeight(promoted);  // Its new parent depends on that height.\n    return promoted;\n}\n\nNode* rotateLeft(Node* root) {\n    Node* promoted = root->right;\n    Node* middle = promoted->left;\n    root->right = middle;\n    promoted->left = root;\n    updateHeight(root);\n    updateHeight(promoted);\n    return promoted;\n}\n\nNode* rebalance(Node* root) {\n    updateHeight(root);\n    int bf = balance(root);\n    if (bf > 1) {\n        if (balance(root->left) < 0) {\n            root->left = rotateLeft(root->left);  // LR: straighten the left child.\n        }\n        return rotateRight(root);                 // LL, or the second half of LR.\n    }\n    if (bf < -1) {\n        if (balance(root->right) > 0) {\n            root->right = rotateRight(root->right);  // RL: straighten the right child.\n        }\n        return rotateLeft(root);                     // RR, or the second half of RL.\n    }\n    return root;\n}\n\nNode* insertNode(Node* root, int key, TreeKind kind) {\n    if (!root) return new Node(key);\n    if (key < root->key) {\n        root->left = insertNode(root->left, key, kind);\n    } else if (key > root->key) {\n        root->right = insertNode(root->right, key, kind);\n    } else {\n        return root;  // An equal key is already in the tree.\n    }\n    if (kind == TreeKind::AVL) return rebalance(root);\n    return root;\n}\n\nconst Node* search(const Node* root, int key) {\n    while (root) {\n        if (key == root->key) return root;\n        if (key < root->key) {\n            root = root->left;\n        } else {\n            root = root->right;\n        }\n    }\n    return nullptr;\n}\n\n// The smallest key in a nonempty subtree is its leftmost node.\nconst Node* minimum(const Node* root) {\n    while (root->left) {\n        root = root->left;\n    }\n    return root;\n}\n\nNode* deleteNode(Node* root, int key, TreeKind kind) {\n    if (!root) return nullptr;  // This search path ended at an empty link.\n    if (key < root->key) {\n        root->left = deleteNode(root->left, key, kind);\n    } else if (key > root->key) {\n        root->right = deleteNode(root->right, key, kind);\n    } else {\n        if (!root->left || !root->right) {\n            Node* child = root->left ? root->left : root->right;\n            delete root;\n            return child;  // For a leaf, child is nullptr.\n        }\n        const Node* successor = minimum(root->right);\n        root->key = successor->key;\n        root->right = deleteNode(root->right, root->key, kind);\n    }\n    if (kind == TreeKind::AVL) return rebalance(root);\n    return root;\n}\n\nvoid inorder(const Node* root) {\n    if (!root) return;\n    inorder(root->left);\n    std::cout << root->key << ' ';\n    inorder(root->right);\n}\n\nvoid preorder(const Node* root) {\n    if (!root) return;\n    std::cout << root->key << ' ';\n    preorder(root->left);\n    preorder(root->right);\n}\n\nvoid postorder(const Node* root) {\n    if (!root) return;\n    postorder(root->left);\n    postorder(root->right);\n    std::cout << root->key << ' ';\n}\n\nvoid levelorder(const Node* root) {\n    if (!root) return;\n    std::queue<const Node*> pending;\n    pending.push(root);\n    while (!pending.empty()) {\n        const Node* current = pending.front();\n        pending.pop();\n        std::cout << current->key << ' ';\n        if (current->left) pending.push(current->left);\n        if (current->right) pending.push(current->right);\n    }\n}\n\nvoid clearTree(Node* root) {\n    if (!root) return;\n    clearTree(root->left);\n    clearTree(root->right);\n    delete root;\n}\n\n// Start a fresh tree. The sequence is the insertion order.\nNode* build(std::initializer_list<int> keys, TreeKind kind) {\n    Node* root = nullptr;\n    for (int key : keys) {\n        root = insertNode(root, key, kind);\n    }\n    return root;\n}\n\nvoid showInsertion(const char* name, std::initializer_list<int> keys) {\n    Node* root = build(keys, TreeKind::AVL);\n    std::cout << name << \" -> level-order: \";\n    levelorder(root);\n    std::cout << '\\n';\n    clearTree(root);\n}\n\nint main() {\n    Node* bst = build({50, 30, 70, 20, 40, 60, 80}, TreeKind::BST);\n    std::cout << \"BST\\nIn-order:   \"; inorder(bst);\n    std::cout << \"\\nPre-order:  \"; preorder(bst);\n    std::cout << \"\\nPost-order: \"; postorder(bst);\n    std::cout << \"\\nLevel-order: \"; levelorder(bst);\n    std::cout << '\\n';\n    for (int target : {40, 99}) {\n        std::cout << \"Search \" << target << \": \"\n                  << (search(bst, target) ? \"found\" : \"absent\") << '\\n';\n    }\n    // In this order, the targets have zero, one, and two children respectively.\n    for (int target : {20, 30, 50}) {\n        bst = deleteNode(bst, target, TreeKind::BST);\n        std::cout << \"Delete \" << target << \" -> in-order: \";\n        inorder(bst);\n        std::cout << '\\n';\n    }\n    clearTree(bst);\n\n    std::cout << \"\\nAVL insertion\\n\";\n    showInsertion(\"LL: 30, 20, 10\", {30, 20, 10});\n    showInsertion(\"RR: 10, 20, 30\", {10, 20, 30});\n    showInsertion(\"LR: 30, 10, 20\", {30, 10, 20});\n    showInsertion(\"RL: 10, 30, 20\", {10, 30, 20});\n\n    Node* avl = build({50, 30, 70, 40}, TreeKind::AVL);\n    std::cout << \"\\nAVL before deleting 70: \";\n    levelorder(avl);\n    avl = deleteNode(avl, 70, TreeKind::AVL);\n    std::cout << \"\\nAfter LR repair: \";\n    levelorder(avl);\n    std::cout << \"\\nRoot \" << avl->key << \", height \" << height(avl)\n              << \", balance \" << balance(avl) << '\\n';\n    clearTree(avl);\n    return 0;\n}\n", "ranges": {"Node": [9, 16], "height": [18, 20], "balance": [22, 24], "updateHeight": [26, 28], "rotateRight": [30, 38], "rotateLeft": [40, 48], "rebalance": [50, 66], "insertNode": [68, 79], "search": [81, 91], "minimum": [94, 99], "deleteNode": [101, 119], "inorder": [121, 126], "preorder": [128, 133], "postorder": [135, 140], "levelorder": [142, 153], "clearTree": [155, 160], "build": [163, 169], "showInsertion": [171, 177], "main": [179, 215]}}</script>
 <script>const baseBST = [50, 30, 70, 20, 40, 60, 80];
